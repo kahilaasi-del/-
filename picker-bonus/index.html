@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>בונוס מלקטים יומי</title>
-<meta name="claude:search" content="כלי יומי לחישוב בונוס מלקטים במרכז לוגיסטי: מעלים קובץ היסטוריית סריקות וקובץ משקלים, הכלי מאחד שמות עובדים בעברית, אנגלית ומספר עובד, מחשב שעות נטו, הפסקות, קצב ומדרגות בונוס. כולל טבלת מנהלים, התאמת עובדים, הגדרות מדיניות ותצוגת פלזמה במסך מלא כטבלת ליגה: גביע לאלוף, פלייאוף עליון ותחתון לפי ממוצע השורות, ויורדי ליגה. Warehouse picker incentive calculator and leaderboard.">
+<meta name="claude:search" content="כלי יומי לחישוב בונוס מלקטים במרכז לוגיסטי: מעלים קובץ היסטוריית סריקות וקובץ משקלים, הכלי מאחד שמות עובדים בעברית, אנגלית ומספר עובד, מחשב שעות נטו, הפסקות, קצב ומדרגות בונוס. כולל טבלת מנהלים, התאמת עובדים, הגדרות מדיניות ותצוגת פלזמה במסך מלא כטבלת ליגה: גביע לאלוף, פלייאוף עליון ותחתון לפי ממוצע הקצב לשעה, ויורדי ליגה. Warehouse picker incentive calculator and leaderboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -230,7 +230,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
     <label class="f">סף הפסקה (דקות)<input id="sGap" type="number" min="1" step="1"><small>פער בין סריקות מהסף ומעלה נספר כהפסקה; פער קצר יותר נחשב זמן עבודה</small></label>
     <label class="f">הפסקות מותרות ביום (דקות)<input id="sAllow" type="number" min="0" step="5"><small>מעל זה יש קיזוז מהבונוס</small></label>
     <label class="f">מינימום שעות נטו לזכאות<input id="sMin" type="number" min="0" step="0.25"><small>מתחת לזה לא מחושב בונוס (מונע קצב מנופח מעבודה של דקות ספורות)</small></label>
-    <label class="f">כמה יורדים ליגה<input id="sRel" type="number" min="0" step="1"><small>מלקטים עם הכי מעט שורות מזכות (מתוך מי שמתחת לממוצע)</small></label>
+    <label class="f">כמה יורדים ליגה<input id="sRel" type="number" min="0" step="1"><small>המלקטים עם הקצב הנמוך ביותר לשעה (מתוך מי שמתחת לממוצע)</small></label>
     <label class="f">מודל קיזוז<select id="sMode"><option value="soft">מקל</option><option value="strict">קשיח</option></select><small id="sModeTxt"></small></label>
     <label class="f">קיזוז לכל דקת חריגה (%)<input id="sPer" type="number" min="0" step="0.05"></label>
     <label class="f">תקרת קיזוז (%)<input id="sCap" type="number" min="0" max="100" step="5"></label>
@@ -645,11 +645,11 @@ function compute() {
   }
   out.sort((a, b) => b.pay - a.pay || b.base - a.base || b.pace - a.pace || a.name.localeCompare(b.name, 'he'));
   out.forEach((r, i) => r.rank = i + 1);
-  // ליגה: ממוצע השורות המזכות של מי שדורג; מעליו פלייאוף עליון, מתחתיו תחתון, והאחרונים יורדים ליגה
+  // ליגה: ממוצע הקצב לשעה של מי שדורג; מעליו פלייאוף עליון, מתחתיו תחתון, והאחרונים יורדים ליגה
   const ranked = out.filter(r => r.ok);
-  state.avg = ranked.length ? ranked.reduce((s, r) => s + r.credited, 0) / ranked.length : 0;
-  for (const r of out) r.league = r.ok ? (r.credited >= state.avg ? 'up' : 'down') : null;
-  const downs = ranked.filter(r => r.league === 'down').sort((a, b) => a.credited - b.credited);
+  state.avg = ranked.length ? ranked.reduce((s, r) => s + r.pace, 0) / ranked.length : 0;
+  for (const r of out) r.league = r.ok ? (r.pace >= state.avg ? 'up' : 'down') : null;
+  const downs = ranked.filter(r => r.league === 'down').sort((a, b) => a.pace - b.pace);
   downs.slice(0, Math.max(0, Number(S.relN) || 0)).forEach(r => r.league = 'rel');
   state.rows = out;
   state.unmatched = out.filter(r => !r.entry);
@@ -761,7 +761,7 @@ function renderTable() {
 }
 const CUP = '<svg viewBox="0 0 40 40" aria-label="גביע"><path d="M10 5h20v8c0 7-4.5 12-10 12S10 20 10 13z" fill="#ffc83c"/><path d="M10 8H4c0 6 3 9 7 10M30 8h6c0 6-3 9-7 10" fill="none" stroke="#ffc83c" stroke-width="3"/><path d="M17 24h6v5h-6z" fill="#e0a100"/><path d="M12 30h16v5H12z" fill="#ffc83c"/><path d="M14 7h4v12c-3-2-4-6-4-12z" fill="#fff3c4" opacity=".7"/></svg>';
 const MEDAL = c => `<svg viewBox="0 0 40 40" aria-label="מדליה"><path d="M12 2h7l4 12h-7zM28 2h-7l-4 12h7z" fill="#5b8fd1"/><circle cx="20" cy="25" r="11" fill="${c}"/><circle cx="20" cy="25" r="7" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/></svg>`;
-const LEAGUE = {up: ['פלייאוף עליון', 'מעל ממוצע השורות'], down: ['פלייאוף תחתון', 'מתחת לממוצע'], rel: ['יורדים ליגה', 'הכי מעט שורות'], nr: ['לא דורגו', 'פחות מ־' + '{m} שעות נטו']};
+const LEAGUE = {up: ['פלייאוף עליון', 'קצב מעל הממוצע'], down: ['פלייאוף תחתון', 'קצב מתחת לממוצע'], rel: ['יורדים ליגה', 'הקצב הנמוך ביותר'], nr: ['לא דורגו', 'פחות מ־' + '{m} שעות נטו']};
 function plasmaRow(r, pos) {
   const icon = pos === 1 ? CUP : pos === 2 ? MEDAL('#d7dde6') : pos === 3 ? MEDAL('#d08a4e') : (pos ?? '—');
   return `<div class="pr ${pos === 1 ? 'champ' : ''} ${r.league || 'nr'}">
@@ -780,7 +780,7 @@ function renderPlasma() {
   const tot = rows.reduce((s, r) => s + r.pay, 0), win = rows.filter(r => r.pay > 0).length;
   const dl = state.day != null ? dayLabel(state.day) : new Date().toLocaleDateString('he-IL');
   $('#plTitle').textContent = 'דירוג בונוס יומי · ' + dl;
-  $('#plTot').innerHTML = `${win} מתוך ${rows.length} זכאים · סה"כ <b>${money(tot)}</b>${state.avg ? ` · ממוצע <b>${fmt(state.avg, 0)}</b> שורות` : ''}`;
+  $('#plTot').innerHTML = `${win} מתוך ${rows.length} זכאים · סה"כ <b>${money(tot)}</b>${state.avg ? ` · קצב ממוצע <b>${fmt(state.avg, 0)}</b> שורות לשעה` : ''}`;
   const list = $('#plList');
   if (!rows.length) { list.innerHTML = '<div class="pcol" style="--fs:32px">אין נתונים להצגה. טען את קבצי היום.</div>'; return; }
   // טבלת ליגה: עליון, תחתון, יורדים, ובתוך כל קבוצה לפי הבונוס
@@ -788,7 +788,7 @@ function renderPlasma() {
   for (const g of ['up', 'down', 'rel', 'nr']) {
     const gr = rows.filter(r => (r.league || 'nr') === g);
     if (!gr.length) continue;
-    if (g === 'rel') gr.sort((a, b) => b.credited - a.credited);
+    if (g === 'rel') gr.sort((a, b) => b.pace - a.pace);
     const [t, sub] = LEAGUE[g];
     items.push(`<div class="sec ${g}">${t} <small>${sub.replace('{m}', S.minNet)} · ${gr.length}</small></div>`);
     for (const r of gr) items.push(plasmaRow(r, g === 'nr' ? null : ++pos));
