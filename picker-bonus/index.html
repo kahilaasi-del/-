@@ -104,7 +104,8 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
 .pr .rk{width:2.1em;text-align:center;font-weight:700;color:#b9cfe6;flex:none}
 .pr.top1 .rk,.pr.top2 .rk,.pr.top3 .rk{color:var(--sea);background:var(--sky);border-radius:.3em;line-height:1.5}
 .pr.top1{background:rgba(143,211,255,.12)}
-.pr .nm{flex:1;overflow:hidden}
+.pr .nm{flex:1 1 0;min-width:7em;overflow:hidden}
+#plasma.on~#toast{display:none}
 .pr .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .pr .nm span{display:block;font-size:.55em;color:#b9cfe6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pr .tg{font-size:.55em;font-weight:700;padding:.15em .6em;border-radius:.4em;white-space:nowrap;flex:none}
@@ -203,6 +204,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
     <label class="f">ק"ג לשורה מזכה<input id="sDiv" type="number" min="1" step="0.5"><small>שורות מזכות = הגבוה מבין שורות בפועל ומשקל ÷ מספר זה</small></label>
     <label class="f">סף הפסקה (דקות)<input id="sGap" type="number" min="1" step="1"><small>פער בין סריקות מהסף ומעלה נספר כהפסקה; פער קצר יותר נחשב זמן עבודה</small></label>
     <label class="f">הפסקות מותרות ביום (דקות)<input id="sAllow" type="number" min="0" step="5"><small>מעל זה יש קיזוז מהבונוס</small></label>
+    <label class="f">מינימום שעות נטו לזכאות<input id="sMin" type="number" min="0" step="0.25"><small>מתחת לזה לא מחושב בונוס (מונע קצב מנופח מעבודה של דקות ספורות)</small></label>
     <label class="f">מודל קיזוז<select id="sMode"><option value="soft">מקל</option><option value="strict">קשיח</option></select><small id="sModeTxt"></small></label>
     <label class="f">קיזוז לכל דקת חריגה (%)<input id="sPer" type="number" min="0" step="0.05"></label>
     <label class="f">תקרת קיזוז (%)<input id="sCap" type="number" min="0" max="100" step="5"></label>
@@ -252,51 +254,61 @@ const clock = m => { if (m == null) return '—'; const r = Math.round(m); const
 
 /* ---------- defaults ---------- */
 const DEF = {
-  div: 10, gap: 15, allow: 45, mode: 'soft',
+  div: 10, gap: 15, allow: 45, minNet: 0.5, mode: 'soft',
   pen: {soft: {per: 0.25, cap: 30}, strict: {per: 0.5, cap: 50}},
   tiers: [{min: 75, rate: 0.20}, {min: 65, rate: 0.15}, {min: 55, rate: 0.10}],
   plBr: true
 };
 const SEED = [
-  ['773','עיסא אדריס','ISSAI, ISSA, ISSA IDRIS, ISSAI IDRIS, עיסא',1],
-  ['1276','עסאם נתשה','ESSAM, ASEM, ESSAM NATSHA, ASEM NATSHA, עסאם'],
-  ['1307','אחמד תפאחה','AHMAD, AHMED, AHMAD TAFAHA, AHMED TAFAHA, אחמד'],
-  ['750',"ראשד ג'אבר",'RASHED, RASHED JABER, ראשד'],
-  ['644','אשרף נתשה','ASHRAF, ASHRAF NATSHA, אשרף'],
-  ['1274','יעל סימון','YAEL, YAEL SIMON, יעל'],
-  ['467','לירז אברהם','LIRAZ, LIRAZ AVRAHAM, לירז'],
-  ['495','לביא בושרי','LAVI, LAVI BUSHRI, לביא'],
-  ['1320','לירן נחום','LIRAN, LIRAN NAHUM, לירן'],
-  ['1345','ריאן קוז','RAYAN, RAYAN KUZ, ריאן'],
-  ['1339','עבדאללה אטרש','ABDALLAH, ABDALLH, ABDALLAH ATRASH, ABDALLH ATRASH, עבדאללה'],
-  ['1298','מאליק אבו סריה','MALEK, MALIK, MALIK ABU SARIA, מאליק'],
-  ['1309','עומר סלאימה','OMAR, OMAR SALAYMA, עומר'],
-  ['5','ימר טפרה','YEMER, ימר'],
-  ['1357','עימאד דויק','IMAD, IMAD DWIK, עימאד'],
-  ['1334','זמם טקלה','ZEMEM, ZEMEM TEKLE, זמם'],
-  ['1248','שחר אברהם','SHAHAR, SHAHAR AVRAHAM, שחר'],
-  ['1343','אדם סלאימה','ADAM, ADAM SALAYMA, אדם'],
-  ['1255','חשאן מוסטפא','HASSAN, HASSAN MUSTAFA, חשאן'],
-  ['1303','בשאר זרו','BASHAR, BASHAR ZARO, בשאר'],
-  ['','רועי יפת','ROI, ROI YAFFET, רועי'],
-  ['1206','ביתוני קייס','BITUNI, BITUNI KAIS, ביתוני'],
-  ['352','נור אבו חומוס','NUR, NUR ABU HUMMOS, נור'],
-  ['692','מוחמד רשק','MRISHQ, MOHAMMAD RASHEQ, MUHAMMAD RASHEQ, מוחמד'],
-  ['1250','ברהום אחמד','BARHUM, BARHUM AHMAD, ברהום'],
-  ['1328','דיאגו ליטרט','DIEGO, DIEGO LITERT, דיאגו'],
-  ['437','אברהם וורקנך','AVRAHAM WORKENECH, אברהם'],
-  ['1310','מהדי רשק','MAHDI, MAHDI RASHEQ, מהדי'],
-  ['1378','בת שבע עמאר','BAT SHEVA, BAT SHEVA AMAR, בת שבע'],
-  ['1351','פתחי דוויק','FATHI, FATHI DWIK, פתחי'],
-  ['161','חיים שבתאי','SHAB, HAIM SHABTAI, חיים']
+  ['1339','עבדאללה אטרש','ABDALLH, ABDALLAH, ABDALLAH ATRASH'],
+  ['1191','אור אברמוב','ABRA, אור אברמוב אברמוב, אברמוב אור'],
+  ['437','אברהם וורקנך','ABRAHAM, AVRAHAM WORKENECH'],
+  ['1307','אחמד תפאחה','AHMAD, AHMED, אחמד תפוחה, AHMAD TAFAHA'],
+  ['','אנס געבה','ANAS'],
+  ['1276','עסאם נתשה','ASEM, ESSAM, ESSAM NATSHA, ASEM NATSHA'],
+  ['644','אשרף נתשה','ASHRAF, ASHRAF NATSHA'],
+  ['1303','בשאר זרו','BASHAR, BASHAR ZARO'],
+  ['1378','בת שבע עמאר','BATCHEVA, BAT SHEVA, BAT SHEVA AMAR'],
+  ['1328','דיאגו ליטרט','DIEGO, DIEGO LITERT'],
+  ['1357','עימאד דויק','EMAD, IMAD, IMAD DWIK'],
+  ['1351','פתחי דוויק','FATHI, FATHI DWIK'],
+  ['161','חיים שבתאי','HAIM, HAIM SHABTAI'],
+  ['773','עיסא אדריס','ISSAI, ISSA, ISSA IDRIS',1],
+  ['1255','חשאן מוסטפא','KHASHN, HASSAN, HASSAN MUSTAFA'],
+  ['495','לביא בושרי','LAVI, LAVI BUSHRI'],
+  ['1320','לירן נחום','LIRAN, LIRAN NAHUM'],
+  ['1310','מהדי רשק','MAHDI, MAHDI RASHEQ'],
+  ['1078','מוריס אברהם יעקב','MORRIS, MORRIS MORRIS'],
+  ['1373','משה גרשמן','MOSHE'],
+  ['352','נור אבו חומוס','NOUR, NUR, NUR ABU HUMMOS'],
+  ['','אורלי אלמו','ORLI'],
+  ['1206','קייס ביתוני','QAIS, BITUNI, BITUNI KAIS, ביתוני קייס'],
+  ['750',"ראשד ג'אבר","RASHAD, RASHED, RASHED JABER, ראשד ג'בר"],
+  ['1202','רחל מנוחה כהן','ROCHALE, רוחלה כהן, כהן מנוחה רחל'],
+  ['1358','רועי מגידיש','ROIE'],
+  ['1345','ריאן קוז','RYAN, RAYAN, RAYAN KUZ'],
+  ['1309','עומר סלאימה','SALAYMEH, OMAR, OMAR SALAYMA'],
+  ['682','מחמוד סנדוקה','SANDOKA, סנדוקה מחמוד'],
+  ['362','שהאב קניבי','SHAB, שהאב שהאב, קניבי שהאב'],
+  ['1248','שחר אברהם','SHAHAR, SHAHAR AVRAHAM'],
+  ['1298','מאליק אבו סריה','SIREA, MALEK, MALIK, MALIK ABU SARIA'],
+  ['','אחמד טורעני','TURANI'],
+  ['1274','יעל סימון','YAEL, YAEL SIMON'],
+  ['','רועי יפת','YEFET, ROI YAFFET, יפת רועי'],
+  ['5','ימר טפרה','YIMER, YEMER'],
+  ['','יוסי טאקלה','YOSSI'],
+  ['1250','ברהום אחמד','BARHUM, BARHUM AHMAD'],
+  ['1343','אדם סלאימה','ADAM SALAYMA'],
+  ['1334','זמם טקלה','ZEMEM, ZEMEM TEKLE'],
+  ['467','לירז אברהם','LIRAZ, LIRAZ AVRAHAM']
 ].map(([id, name, al, ex]) => ({id, name, aliases: al, exempt: !!ex}));
 
 let S = Object.assign(structuredClone(DEF), store.get('pb.settings', {}));
-let roster = store.get('pb.roster', null) || structuredClone(SEED);
+let roster = store.get('pb.roster2', null) || structuredClone(SEED);
 const maps = store.get('pb.maps', {});
 const state = {files: {h: null, w: null}, day: null, days: [], filter: 'all', q: '', open: new Set(), sample: false, rows: [], unmatched: []};
 const saveS = () => store.set('pb.settings', S);
-const saveR = () => store.set('pb.roster', roster);
+const saveR = () => store.set('pb.roster2', roster);
 
 /* ---------- toast ---------- */
 function toast(msg, label, fn) {
@@ -382,11 +394,13 @@ function buildIndex() {
 function matchPicker(name, id, ix) {
   let raw = String(name ?? '').trim();
   let rid = String(id ?? '').trim().replace(/\.0+$/, '');
-  if (rid && !/^\d{1,7}$/.test(rid)) { if (!raw) raw = rid; rid = ''; }
-  if (!rid) { const m = raw.match(/(?:^|\s)(\d{1,7})(?=\s|$)/); if (m) rid = m[1]; }
-  const nn = normName(raw);
+  let alt = '';
+  if (rid && !/^\d{1,7}$/.test(rid)) { alt = rid; if (!raw) raw = rid; rid = ''; }
+  if (!rid) { const m = (raw + ' ' + alt).match(/(?:^|\s)(\d{1,7})(?=\s|$)/); if (m) rid = m[1]; }
+  const nn = normName(raw), na = normName(alt);
   if (rid && ix.byId.has(rid)) return {key: 'e:' + roster.indexOf(ix.byId.get(rid)), entry: ix.byId.get(rid), id: rid};
-  for (const c of [nn, rev(nn)]) if (c && ix.byName.has(c)) { const e = ix.byName.get(c); return {key: 'e:' + roster.indexOf(e), entry: e, id: e.id || rid}; }
+  // מספר עובד שלא ברשימה: לא מצמידים לעובד אחר רק לפי שם, אלא אם לעובד ההוא אין מספר
+  for (const c of [nn, rev(nn), na, rev(na)]) if (c && ix.byName.has(c)) { const e = ix.byName.get(c); if (rid && String(e.id || '').trim()) continue; return {key: 'e:' + roster.indexOf(e), entry: e, id: e.id || rid}; }
   if (nn && ix.temp.has(nn)) return {key: ix.temp.get(nn), entry: null, id: rid};
   const key = rid ? 'id:' + rid : 'n:' + (nn || raw.toUpperCase());
   if (rid && nn) ix.temp.set(nn, key);
@@ -405,7 +419,7 @@ const DET = {
   lines: n => has(n, ['תאריך','date','זמן','time','שעה','מספר שורה','line no','line number','line #','#']) ? 0 : has(n, ['שורות','lines']) ? 9 : has(n, ['שורה','line']) ? 4 : 0,
   item: n => has(n, ['כמות','qty','quantity','תיאור','description']) ? 0 : has(n, ['מק"ט','מקט','sku','barcode','ברקוד','קוד פריט','item code']) ? 9 : has(n, ['שם','name']) ? (has(n, ['פריט','item']) ? 2 : 0) : has(n, ['פריט','item','מוצר','product']) ? 6 : 0,
   qty: n => has(n, ['שורות','lines','משקל','weight']) ? 0 : has(n, ['כמות','qty','quantity','units','יחידות']) ? 8 : 0,
-  weight: n => has(n, ['ליחידה','per unit','unit weight','ליח']) ? 0 : has(n, ['משקל','weight','ק"ג','קג','kg','קילו']) ? 9 : 0
+  weight: n => has(n, ['ליחידה','per unit','unit weight','ליח','מספר','מס ','no','id']) ? 0 : has(n, ['משקל','weight','ק"ג','קג','kg','קילו']) ? 9 : 0
 };
 const FIELDS = {
   h: [['name','שם מלקט'],['id','מספר עובד'],['time','שעת סריקה'],['date','תאריך'],['lines','שורות'],['item','פריט / מק"ט'],['qty','כמות']],
@@ -419,6 +433,18 @@ function autoMap(headers, role) {
     let best = -1, bs = 0;
     headers.forEach((h, i) => { if (used.has(i)) return; const s = DET[f](hnorm(h)); if (s > bs) { bs = s; best = i; } });
     map[f] = best; if (best >= 0) used.add(best);
+  }
+  return map;
+}
+// עמודת "תאריך" שמכילה גם שעה (למשל "תאריך פעילות" במערכת) משמשת גם כשעת הסריקה
+function fixTime(t, map) {
+  if (map.time >= 0 || !('time' in map)) return map;
+  const cands = map.date >= 0 ? [map.date, ...t.headers.map((_, i) => i)] : t.headers.map((_, i) => i);
+  for (const i of cands) {
+    const v = t.rows.slice(0, 30).map(r => r[i]).filter(x => x !== '' && x != null);
+    if (v.length && v.every(x => (typeof x === 'number' && x >= 20000 && x < 80000 && x % 1 > 0) || (typeof x === 'string' && /\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{2,4}.*\d{1,2}:\d{2}/.test(x)))) {
+      map.time = i; if (map.date === i) map.date = -1; return map;
+    }
   }
   return map;
 }
@@ -436,9 +462,9 @@ function guessRole(t, fname) {
   const f = fname.toLowerCase();
   if (/משקל|weight|kg/.test(f)) return 'w';
   if (/היסטור|פעיל|history|log|סריק/.test(f)) return 'h';
-  const n = t.headers.map(hnorm);
-  const w = n.some(x => DET.weight(x)), tm = n.some(x => DET.time(x));
-  return w && !tm ? 'w' : 'h';
+  const hm = fixTime(t, autoMap(t.headers, 'h'));
+  const w = t.headers.map(hnorm).some(x => DET.weight(x));
+  return hm.time >= 0 ? 'h' : w ? 'w' : 'h';
 }
 
 /* ---------- file reading ---------- */
@@ -462,7 +488,7 @@ async function readFile(file) {
 }
 function setFile(role, t, fname) {
   const sig = role + ':' + t.headers.join('|');
-  const auto = autoMap(t.headers, role);
+  const auto = fixTime(t, autoMap(t.headers, role));
   const saved = maps[sig];
   t.map = saved ? Object.assign(auto, saved) : auto;
   t.sig = sig; t.fname = fname; t.role = role;
@@ -573,7 +599,7 @@ function compute() {
     let pace = 0, ok = true;
     if (!h.length) { ok = false; notes.push('מופיע רק בדוח המשקלים, אין סריקות: לא חושב בונוס'); }
     else if (ts.length < 2) { ok = false; notes.push('פחות משתי סריקות עם שעה: אי אפשר לחשב שעות נטו'); }
-    else if (net < 0.25) { ok = false; notes.push('פחות מרבע שעת עבודה נטו: לא חושב בונוס'); }
+    else if (net < Math.max(0.1, Number(S.minNet) || 0)) { ok = false; notes.push(`פחות מ־${S.minNet} שעות עבודה נטו: לא חושב בונוס`); }
     if (ok) pace = credited / net;
     const tier = ok ? tiers.find(t => pace >= t.min) : null;
     const rank = tier ? tiers.indexOf(tier) + 1 : 0;
@@ -702,12 +728,12 @@ function renderPlasma() {
   $('#plTot').innerHTML = `${win} מתוך ${rows.length} זכאים · סה"כ <b>${money(tot)}</b>`;
   const list = $('#plList');
   if (!rows.length) { list.style.gridTemplateRows = ''; list.innerHTML = '<div class="pr" style="--fs:32px;border:0">אין נתונים להצגה. טען את קבצי היום.</div>'; return; }
-  const cols = rows.length <= 10 ? 1 : rows.length <= 32 ? 2 : 3;
+  const cols = rows.length <= 12 ? 1 : rows.length <= 46 ? 2 : 3;
   const per = Math.ceil(rows.length / cols);
   list.style.gridTemplateColumns = `repeat(${cols}, minmax(0,1fr))`;
   list.style.gridTemplateRows = `repeat(${per}, minmax(0,1fr))`;
   const rh = list.clientHeight / per;
-  const fs = Math.max(12, Math.min(rh * 0.4, cols === 1 ? 40 : 32));
+  const fs = Math.max(12, Math.min(rh * (rh < 52 ? 0.5 : 0.4), cols === 1 ? 40 : 32));
   list.style.setProperty('--fs', fs + 'px');
   list.innerHTML = rows.map(r => `<div class="pr ${r.rank <= 3 && r.pay > 0 ? 'top' + r.rank : ''} ${rh < 52 ? 'compact' : ''}">
     <span class="rk">${r.rank}</span>
@@ -718,7 +744,7 @@ function renderPlasma() {
     <span class="pv ${r.pay > 0 ? '' : 'z'}">${money(r.pay)}</span></div>`).join('');
 }
 function renderSettings() {
-  $('#sDiv').value = S.div; $('#sGap').value = S.gap; $('#sAllow').value = S.allow; $('#sMode').value = S.mode;
+  $('#sDiv').value = S.div; $('#sGap').value = S.gap; $('#sAllow').value = S.allow; $('#sMin').value = S.minNet; $('#sMode').value = S.mode;
   $('#sPer').value = S.pen[S.mode].per; $('#sCap').value = S.pen[S.mode].cap; $('#sPlBr').checked = !!S.plBr;
   $('#sModeTxt').textContent = `${S.pen[S.mode].per}% לכל דקת חריגה, עד ${S.pen[S.mode].cap}% מהבונוס`;
   $('#tiers').innerHTML = S.tiers.map((t, i) => `<tr><td>מדרגה ${i + 1}</td><td><input type="number" step="1" min="0" data-t="${i}" data-k="min" value="${t.min}" aria-label="קצב מינימלי מדרגה ${i + 1}" style="width:7em"></td><td><input type="number" step="0.01" min="0" data-t="${i}" data-k="rate" value="${t.rate}" aria-label="תעריף מדרגה ${i + 1}" style="width:7em"></td></tr>`).join('');
@@ -815,11 +841,12 @@ document.addEventListener('change', e => {
     e2[k] = k === 'exempt' ? t.checked : t.value.trim(); saveR(); render();
   } else if (t.matches('#tiers input')) {
     S.tiers[Number(t.dataset.t)][t.dataset.k] = Number(t.value) || 0; saveS(); render();
-  } else if (['sDiv','sGap','sAllow','sPer','sCap','sMode','sPlBr'].includes(t.id)) {
+  } else if (['sDiv','sGap','sAllow','sMin','sPer','sCap','sMode','sPlBr'].includes(t.id)) {
     if (t.id === 'sMode') S.mode = t.value;
     else if (t.id === 'sPer') S.pen[S.mode].per = Number(t.value) || 0;
     else if (t.id === 'sCap') S.pen[S.mode].cap = Math.min(100, Number(t.value) || 0);
     else if (t.id === 'sPlBr') S.plBr = t.checked;
+    else if (t.id === 'sMin') S.minNet = Math.max(0, Number(t.value) || 0);
     else S[{sDiv: 'div', sGap: 'gap', sAllow: 'allow'}[t.id]] = Number(t.value) || DEF[{sDiv: 'div', sGap: 'gap', sAllow: 'allow'}[t.id]];
     saveS(); renderSettings(); render();
   }
