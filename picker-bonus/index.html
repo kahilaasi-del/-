@@ -62,7 +62,14 @@ th{font-size:13px;color:var(--muted);font-weight:700;position:sticky;top:0;backg
 td.num{font-variant-numeric:tabular-nums}
 tbody tr.r{cursor:pointer}
 tbody tr.r:hover{background:var(--panel)}
-tr.det td{white-space:normal;background:var(--panel);font-size:14px}
+tr.det td{white-space:normal;background:var(--panel);font-size:15px;padding:0}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.detin{position:sticky;inset-inline-start:0;width:min(100%,calc(100vw - 48px),900px);padding:12px 14px;display:grid;gap:12px}
+.dsec>b{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 9px;font-variant-numeric:tabular-nums}
+.calc{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 14px;margin:0}
+.calc dt{color:var(--muted)}.calc dd{margin:0}
 tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 .pay{font-weight:800;font-size:16px}
 .zero{color:var(--muted)}
@@ -132,9 +139,11 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
 .lg.up{background:var(--sea);color:var(--sky)}
 .lg.down{border:1px solid var(--line);color:var(--muted)}
 .lg.rel{background:light-dark(#ffe3eb,#4a1a2c);color:var(--pinkink)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted);font-size:13px}.stack td:empty{display:none}.stack tr.det td{padding:0}.stack tr.det td::before{display:none}.detin{position:static;width:auto}.stack tfoot td:not(.pay){display:none}.stack tfoot td.pay{display:block}}
 @media print{.noprint,#plasma,#toast{display:none!important}.top{background:#fff;color:#000}.fig span,.top .sub{color:#333}.band{padding:8px 0}th{position:static}body{font-size:11px}td,th{padding:3px 4px}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -205,7 +214,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
    <input id="search" type="search" placeholder="חיפוש לפי שם או מספר עובד" style="width:min(100%,280px)">
   </div>
   <p class="muted small noprint" style="margin:10px 0">לחיצה על שורה מציגה את פירוט ההפסקות, השמות שאוחדו והערות.</p>
-  <div class="scroll"><table id="tbl"><thead><tr>
+  <div class="scroll"><table id="tbl" class="stack"><thead><tr>
    <th>#</th><th>מלקט</th><th>שעות פעילות</th><th>שורות</th><th>פריטים</th><th>משקל ק"ג</th><th>שורות מזכות</th><th>שעות נטו</th><th>קצב לשעה</th><th>מדרגה</th><th>בונוס בסיס</th><th>הפסקות (דק')</th><th>חריגה (דק')</th><th>קיזוז</th><th>לתשלום</th>
   </tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
  </div>
@@ -266,6 +275,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const fmt = (n, d = 1) => (Number(n) || 0).toLocaleString('he-IL', {minimumFractionDigits: d, maximumFractionDigits: d});
+const rng = (a, b) => `<span class="ltr">${clock(a)}–${clock(b)}</span>`;
 const money = n => fmt(n, 2) + ' ₪';
 const clock = m => { if (m == null) return '—'; const r = Math.round(m); const x = ((r % 1440) + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
 
@@ -718,15 +728,21 @@ function renderTable() {
   else tb.innerHTML = rows.map(r => {
     const open = state.open.has(r.key);
     const tierCls = r.tier ? 't' + Math.min(r.tier, 3) : 't0';
-    const det = open ? `<tr class="det"><td></td><td colspan="14">
-      <div><b>הפסקות שנספרו (${r.breaks.length}):</b> ${r.breaks.length ? r.breaks.map(b => `${clock(b[0])}–${clock(b[1])} (${fmt(b[2], 0)} דק')`).join(' · ') : 'אין'}</div>
-      <div><b>חישוב:</b> ${fmt(r.credited, 1)} שורות מזכות ÷ ${fmt(r.net, 2)} שעות נטו = קצב ${fmt(r.pace, 1)} → ${esc(tierLabel(r))} → בסיס ${money(r.base)}${r.pct ? ` − קיזוז ${fmt(r.pct * 100, 1)}% (${fmt(r.excess, 0)} דק' מעל ${S.allow})` : ''} = <b>${money(r.pay)}</b></div>
-      <div><b>כתיבים שאוחדו:</b> ${esc(r.labels.join(' · '))}${r.id ? ` · מספר עובד ${esc(r.id)}` : ''} · ${r.scans.toLocaleString('he-IL')} סריקות${r.qty ? ` · ${fmt(r.qty, 0)} יחידות` : ''}</div>
-      ${r.notes.length ? `<div><b>הערות:</b> ${esc(r.notes.join(' · '))}</div>` : ''}</td></tr>` : '';
+    const det = open ? `<tr class="det"><td colspan="15" data-l=""><div class="detin">
+      <div class="dsec"><b>הפסקות שנספרו (${r.breaks.length})</b><div class="chips">${r.breaks.length ? r.breaks.map(b => `<span class="chip">${rng(b[0], b[1])} · ${fmt(b[2], 0)} דק'</span>`).join('') : '<span class="muted">אין</span>'}</div></div>
+      <div class="dsec"><b>חישוב</b><dl class="calc">
+        <dt>שורות מזכות</dt><dd>${fmt(r.credited, 1)}${r.extra ? ` <span class="muted">(${fmt(r.lines, 0)} בפועל, ${fmt(r.kg, 0)} ק"ג ÷ ${S.div})</span>` : ''}</dd>
+        <dt>שעות נטו</dt><dd>${fmt(r.net, 2)} <span class="muted">(${r.first != null ? rng(r.first, r.last) : '—'} פחות ${fmt(r.brk, 0)} דק' הפסקה)</span></dd>
+        <dt>קצב לשעה</dt><dd>${r.ok ? fmt(r.pace, 1) : '—'} ← ${esc(tierLabel(r))}</dd>
+        <dt>בונוס בסיס</dt><dd>${money(r.base)}</dd>
+        ${r.pct ? `<dt>קיזוז</dt><dd>${money(r.pen)} <span class="muted">(${fmt(r.pct * 100, 1)}%, ${fmt(r.excess, 0)} דק' מעל ${S.allow})</span></dd>` : ''}
+        <dt>לתשלום</dt><dd><b>${money(r.pay)}</b></dd></dl></div>
+      <div class="dsec"><b>כתיבים שאוחדו</b><div>${esc(r.labels.join(' · '))}${r.id ? ` · מספר עובד ${esc(r.id)}` : ''} · ${r.scans.toLocaleString('he-IL')} סריקות${r.qty ? ` · ${fmt(r.qty, 0)} יחידות` : ''}</div></div>
+      ${r.notes.length ? `<div class="dsec"><b>הערות</b><div>${esc(r.notes.join(' · '))}</div></div>` : ''}</div></td></tr>` : '';
     return `<tr class="r" data-k="${esc(r.key)}" aria-expanded="${open}">
       <td class="num muted">${r.rank}</td>
       <td><b>${esc(r.name)}</b>${r.id ? ` <span class="muted small">${esc(r.id)}</span>` : ''}${r.league ? `<span class="lg ${r.league}">${{up: 'עליון', down: 'תחתון', rel: 'יורד ליגה'}[r.league]}</span>` : ''}${!r.entry ? '<span class="note n-x">לא משויך</span>' : ''}${!r.ok ? '<span class="note n-x">בדוק</span>' : ''}</td>
-      <td class="num">${r.first != null ? clock(r.first) + '–' + clock(r.last) : '—'}</td>
+      <td class="num">${r.first != null ? rng(r.first, r.last) : '—'}</td>
       <td class="num">${fmt(r.lines, 0)}</td>
       <td class="num">${r.items ? fmt(r.items, 0) : '—'}</td>
       <td class="num">${fmt(r.kg, 1)}</td>
