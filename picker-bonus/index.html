@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בונוס מלקטים יומי</title>
+<meta name="claude:search" content="כלי יומי לחישוב בונוס מלקטים במרכז לוגיסטי: מעלים קובץ היסטוריית סריקות וקובץ משקלים, הכלי מאחד שמות עובדים בעברית, אנגלית ומספר עובד, מחשב שעות נטו, הפסקות, קצב ומדרגות בונוס. כולל טבלת מנהלים, התאמת עובדים, הגדרות מדיניות ותצוגת פלזמה במסך מלא. Warehouse picker incentive calculator and leaderboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;
+--bg:light-dark(#ffffff,#0b1a2e);--ink:light-dark(#0a2540,#e8f1fb);--muted:light-dark(#56677d,#9fb0c6);
+--line:light-dark(#e1e7ee,#1f3552);--panel:light-dark(#f3f7fb,#10233b);--skyink:light-dark(#0b5f93,#8fd3ff);--pinkink:light-dark(#c8174d,#ff8aab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Heebo",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Hanken Grotesk","Heebo",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+h2{font-size:clamp(22px,3vw,28px);font-weight:700}
+h3{font-size:18px;font-weight:700}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.top{background:var(--sea);color:#fff}
+.top .sub{color:#b9cfe6;max-width:70ch;margin:.6em 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+button,.btn{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,select:focus-visible,input:focus-visible,.btn:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+.top button,.top .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
+.top .main{background:var(--sky);color:var(--sea);border-color:var(--sky)}
+.btn input{display:none}
+select,input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.top select{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+.top select option{color:#0a2540}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:28px;border-top:1px solid rgba(255,255,255,.18)}
+.fig{padding:16px 0 4px;padding-inline-end:16px}
+.fig b{display:block;font-size:clamp(28px,4vw,44px);font-weight:300;line-height:1.1}
+.fig span{color:#b9cfe6;font-size:14px}
+.fig.hi b{color:var(--sky);font-weight:500}
+.fig.bad b{color:var(--pink)}
+.fig.nm b{font-size:clamp(22px,2.6vw,30px);font-weight:500;padding-top:.25em}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:rgba(143,211,255,.18);color:var(--sky)}
+.pill.warn{background:rgba(255,92,138,.18);color:var(--pink)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+section.band+section.band{border-top:1px solid var(--line)}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
+.drop{border-style:dashed;border-width:2px}
+.drop.over{border-color:var(--skyink)}
+.map{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:12px;font-size:14px}
+.map select{min-height:38px;font-size:15px;width:100%}
+.map .ex{grid-column:2;color:var(--muted);font-size:13px;margin-top:-4px;overflow-wrap:anywhere}
+.alert{border-inline-start:4px solid var(--pink);background:light-dark(#fff1f5,#2a1424);padding:14px 16px;border-radius:10px;margin-top:16px}
+.ok{border-inline-start-color:var(--skyink);background:var(--panel)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:700;position:sticky;top:0;background:var(--bg)}
+td.num{font-variant-numeric:tabular-nums}
+tbody tr.r{cursor:pointer}
+tbody tr.r:hover{background:var(--panel)}
+tr.det td{white-space:normal;background:var(--panel);font-size:14px}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.pay{font-weight:800;font-size:16px}
+.zero{color:var(--muted)}
+.tier{display:inline-block;padding:2px 9px;border-radius:7px;font-size:13px;font-weight:700}
+.t1{background:var(--sea);color:var(--sky)}
+:root[data-theme=dark] .t1{background:var(--sky);color:var(--sea)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .t1{background:var(--sky);color:var(--sea)}}
+.t2{background:light-dark(#d7eefc,#1b4466);color:var(--skyink)}
+.t3{border:1px solid var(--skyink);color:var(--skyink)}
+.t0{color:var(--muted)}
+.note{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 7px;border-radius:6px;margin-inline-start:6px}
+.n-w{background:light-dark(#d7eefc,#1b4466);color:var(--skyink)}
+.n-b{background:light-dark(#ffe3eb,#4a1a2c);color:var(--pinkink)}
+.n-x{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{min-height:38px;font-size:14px;padding:0 12px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details{border-top:1px solid var(--line);padding-block:14px}
+summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:12px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
+label.f small{font-weight:400;color:var(--muted)}
+.roster input{min-height:38px;font-size:15px;width:100%}
+.roster td{padding:5px 6px}
+textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+#toast{position:fixed;inset-inline-start:16px;bottom:16px;z-index:60;display:grid;gap:8px;max-width:min(440px,calc(100% - 32px))}
+#toast div{background:var(--sea);color:#fff;padding:12px 14px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;justify-content:space-between}
+#toast button{min-height:36px;background:var(--sky);color:var(--sea);border:0}
+/* plasma */
+#plasma{position:fixed;inset:0;z-index:50;background:var(--sea);color:#fff;display:none;flex-direction:column;padding:2vh 2.5vw}
+#plasma.on{display:flex}
+.pl-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:1.6vh;border-bottom:1px solid rgba(255,255,255,.2)}
+.pl-head h2{font-size:clamp(24px,3.4vw,56px);font-weight:700}
+.pl-head .tot{font-size:clamp(18px,2.2vw,36px);font-weight:300;color:#b9cfe6}
+.pl-head .tot b{color:var(--sky);font-weight:700}
+.pl-ctl{display:flex;gap:8px}
+#plList{flex:1;display:grid;grid-auto-flow:column;gap:0 2.5vw;margin-top:1vh;min-height:0}
+.pr{display:flex;align-items:center;gap:.7em;border-bottom:1px solid rgba(255,255,255,.1);font-size:var(--fs,24px);overflow:hidden}
+.pr .rk{width:2.1em;text-align:center;font-weight:700;color:#b9cfe6;flex:none}
+.pr.top1 .rk,.pr.top2 .rk,.pr.top3 .rk{color:var(--sea);background:var(--sky);border-radius:.3em;line-height:1.5}
+.pr.top1{background:rgba(143,211,255,.12)}
+.pr .nm{flex:1;overflow:hidden}
+.pr .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.pr .nm span{display:block;font-size:.55em;color:#b9cfe6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .tg{font-size:.55em;font-weight:700;padding:.15em .6em;border-radius:.4em;white-space:nowrap;flex:none}
+.pr .tg.on{background:var(--sky);color:var(--sea)}
+.pr .tg.off{color:#9fb6cf;border:1px solid rgba(255,255,255,.2)}
+.pr .tg.br{background:rgba(255,92,138,.22);color:#ffc2d3}
+.pr .tg.wt{border:1px solid var(--sky);color:var(--sky)}
+.pr .pv{font-weight:700;min-width:4.6em;text-align:end;flex:none;font-variant-numeric:tabular-nums}
+.pr .pv.z{color:#7f97b3;font-weight:500}
+.pr.compact .nm span{display:none}
+#plasma button{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+.sample{display:inline-block;margin-top:12px;font-size:14px;color:#ffd0dc}
+@media(max-width:700px){.pr .tg.wt,.pr .tg.br{display:none}}
+@media print{.noprint,#plasma,#toast{display:none!important}.top{background:#fff;color:#000}.fig span,.top .sub{color:#333}.band{padding:8px 0}th{position:static}body{font-size:11px}td,th{padding:3px 4px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <div class="row between">
+   <div>
+    <h1>בונוס מלקטים יומי</h1>
+    <p class="sub">שני קבצים בכל יום: היסטוריית סריקות ודוח משקלים. הכלי מאחד כל עובד לפי מספר עובד, שם בעברית או שם משתמש באנגלית, ומחשב שעות נטו, הפסקות, קצב, מדרגה ובונוס.</p>
+    <span id="sampleNote" class="sample" hidden>מוצגים נתוני דוגמה. טען את הקבצים של היום כדי להחליף אותם.</span>
+   </div>
+   <div class="row noprint">
+    <label class="btn main">טען קבצים<input id="inAll" type="file" accept=".xlsx,.xls,.csv,.txt" multiple></label>
+    <button id="btnPlasma" type="button">מסך פלזמה</button>
+    <button id="btnReset" type="button">יום חדש</button>
+   </div>
+  </div>
+  <div class="row noprint" style="margin-top:18px">
+   <label for="selDay" class="small" style="color:#b9cfe6">יום משמרת</label>
+   <select id="selDay"></select>
+   <span id="dayInfo" class="small" style="color:#b9cfe6"></span>
+  </div>
+  <div class="figs" id="figs"></div>
+ </div>
+</header>
+
+<section class="band noprint" aria-labelledby="hFiles">
+ <div class="wrap">
+  <h2 id="hFiles">קבצים ועמודות</h2>
+  <p class="muted small" style="margin:.4em 0 0">הכלי מזהה את העמודות לבד. בדוק שהעמודה הנכונה נבחרה לכל שדה (מתחת מוצגת דוגמה מהקובץ) ותקן אם צריך. הבחירה נשמרת לפעם הבאה.</p>
+  <div class="files">
+   <div class="card drop" id="dropH">
+    <div class="row between"><h3>היסטוריית סריקות</h3><label class="btn">בחר קובץ<input id="inH" type="file" accept=".xlsx,.xls,.csv,.txt"></label></div>
+    <div id="mapH" class="muted small" style="margin-top:8px">גרור לכאן קובץ, או בחר. שורה לכל סריקה: מלקט, שעה, ואם יש גם פריט, כמות ושורות.</div>
+   </div>
+   <div class="card drop" id="dropW">
+    <div class="row between"><h3>דוח משקלים</h3><label class="btn">בחר קובץ<input id="inW" type="file" accept=".xlsx,.xls,.csv,.txt"></label></div>
+    <div id="mapW" class="muted small" style="margin-top:8px">גרור לכאן קובץ, או בחר. נדרש: מלקט ומשקל בק"ג.</div>
+   </div>
+  </div>
+  <div id="unmatched"></div>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="hRes">
+ <div class="wrap">
+  <div class="row between">
+   <h2 id="hRes">תוצאות למנהלים</h2>
+   <div class="row noprint">
+    <button id="btnCopy" type="button">העתק לאקסל</button>
+    <button id="btnCsv" type="button">הורד CSV</button>
+    <button id="btnPrint" type="button">הדפסה</button>
+   </div>
+  </div>
+  <div class="row between noprint" style="margin-top:14px">
+   <div class="filters" id="filters">
+    <button type="button" data-f="all" aria-pressed="true">הכל</button>
+    <button type="button" data-f="win" aria-pressed="false">זכאים לבונוס</button>
+    <button type="button" data-f="wt" aria-pressed="false">שורות לפי משקל</button>
+    <button type="button" data-f="br" aria-pressed="false">חריגת הפסקות</button>
+    <button type="button" data-f="low" aria-pressed="false">מתחת לסף</button>
+    <button type="button" data-f="issue" aria-pressed="false">דורש בדיקה</button>
+   </div>
+   <input id="search" type="search" placeholder="חיפוש לפי שם או מספר עובד" style="width:min(100%,280px)">
+  </div>
+  <p class="muted small noprint" style="margin:10px 0">לחיצה על שורה מציגה את פירוט ההפסקות, השמות שאוחדו והערות.</p>
+  <div class="scroll"><table id="tbl"><thead><tr>
+   <th>#</th><th>מלקט</th><th>שעות פעילות</th><th>שורות</th><th>פריטים</th><th>משקל ק"ג</th><th>שורות מזכות</th><th>שעות נטו</th><th>קצב לשעה</th><th>מדרגה</th><th>בונוס בסיס</th><th>הפסקות (דק')</th><th>חריגה (דק')</th><th>קיזוז</th><th>לתשלום</th>
+  </tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
+ </div>
+</section>
+
+<section class="band noprint" aria-labelledby="hSet">
+ <div class="wrap">
+  <h2 id="hSet">מדיניות ועובדים</h2>
+  <details id="detSet">
+   <summary>כללי החישוב</summary>
+   <div class="grid3">
+    <label class="f">ק"ג לשורה מזכה<input id="sDiv" type="number" min="1" step="0.5"><small>שורות מזכות = הגבוה מבין שורות בפועל ומשקל ÷ מספר זה</small></label>
+    <label class="f">סף הפסקה (דקות)<input id="sGap" type="number" min="1" step="1"><small>פער בין סריקות מהסף ומעלה נספר כהפסקה; פער קצר יותר נחשב זמן עבודה</small></label>
+    <label class="f">הפסקות מותרות ביום (דקות)<input id="sAllow" type="number" min="0" step="5"><small>מעל זה יש קיזוז מהבונוס</small></label>
+    <label class="f">מודל קיזוז<select id="sMode"><option value="soft">מקל</option><option value="strict">קשיח</option></select><small id="sModeTxt"></small></label>
+    <label class="f">קיזוז לכל דקת חריגה (%)<input id="sPer" type="number" min="0" step="0.05"></label>
+    <label class="f">תקרת קיזוז (%)<input id="sCap" type="number" min="0" max="100" step="5"></label>
+   </div>
+   <h3 style="margin-top:20px">מדרגות קצב (שורות מזכות לשעת נטו)</h3>
+   <div class="scroll"><table style="max-width:520px;margin-top:8px"><thead><tr><th>מדרגה</th><th>קצב מינימלי</th><th>₪ לשורה מזכה</th></tr></thead><tbody id="tiers"></tbody></table></div>
+   <div class="row" style="margin-top:14px">
+    <label class="row small" style="font-weight:700"><input id="sPlBr" type="checkbox" style="min-height:22px;width:22px"> להציג חריגות הפסקה במסך הפלזמה</label>
+    <button id="btnDefaults" type="button">חזרה לברירת המחדל</button>
+   </div>
+  </details>
+  <details id="detRoster">
+   <summary>רשימת עובדים וכינויים</summary>
+   <p class="muted small" style="margin:.2em 0 10px">כל עובד מופיע פעם אחת. בכינויים כותבים כל צורה שבה הוא מופיע בקבצים (שם משתמש באנגלית, שם בלי שם משפחה וכו'), מופרדים בפסיק. ההתאמה היא לשם שלם בלבד, לא לחלק ממנו, כדי ש"אחמד" לא יבלע את "ברהום אחמד".</p>
+   <div id="rosterWarn"></div>
+   <div class="scroll"><table class="roster"><thead><tr><th>מספר עובד</th><th>שם</th><th>כינויים</th><th>פטור מקיזוז הפסקות</th><th></th></tr></thead><tbody id="rosterBody"></tbody></table></div>
+   <div class="row" style="margin-top:12px">
+    <button id="btnAddEmp" type="button">הוסף עובד</button>
+    <button id="btnRosterCopy" type="button">העתק רשימה (גיבוי)</button>
+    <button id="btnRosterLoad" type="button">טען רשימה מהדבקה</button>
+   </div>
+   <textarea id="rosterTxt" hidden placeholder="הדבק כאן רשימה שהועתקה קודם ולחץ שוב על 'טען רשימה מהדבקה'"></textarea>
+  </details>
+ </div>
+</section>
+
+<div id="plasma" role="dialog" aria-modal="true" aria-labelledby="plTitle">
+ <div class="pl-head">
+  <div><h2 id="plTitle">דירוג בונוס יומי</h2><div class="tot" id="plTot"></div></div>
+  <div class="pl-ctl"><button id="plFull" type="button">מסך מלא</button><button id="plClose" type="button">סגור</button></div>
+ </div>
+ <div id="plList"></div>
+</div>
+<div id="toast" aria-live="polite"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const fmt = (n, d = 1) => (Number(n) || 0).toLocaleString('he-IL', {minimumFractionDigits: d, maximumFractionDigits: d});
+const money = n => fmt(n, 2) + ' ₪';
+const clock = m => { if (m == null) return '—'; const r = Math.round(m); const x = ((r % 1440) + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
+
+/* ---------- defaults ---------- */
+const DEF = {
+  div: 10, gap: 15, allow: 45, mode: 'soft',
+  pen: {soft: {per: 0.25, cap: 30}, strict: {per: 0.5, cap: 50}},
+  tiers: [{min: 75, rate: 0.20}, {min: 65, rate: 0.15}, {min: 55, rate: 0.10}],
+  plBr: true
+};
+const SEED = [
+  ['773','עיסא אדריס','ISSAI, ISSA, ISSA IDRIS, ISSAI IDRIS, עיסא',1],
+  ['1276','עסאם נתשה','ESSAM, ASEM, ESSAM NATSHA, ASEM NATSHA, עסאם'],
+  ['1307','אחמד תפאחה','AHMAD, AHMED, AHMAD TAFAHA, AHMED TAFAHA, אחמד'],
+  ['750',"ראשד ג'אבר",'RASHED, RASHED JABER, ראשד'],
+  ['644','אשרף נתשה','ASHRAF, ASHRAF NATSHA, אשרף'],
+  ['1274','יעל סימון','YAEL, YAEL SIMON, יעל'],
+  ['467','לירז אברהם','LIRAZ, LIRAZ AVRAHAM, לירז'],
+  ['495','לביא בושרי','LAVI, LAVI BUSHRI, לביא'],
+  ['1320','לירן נחום','LIRAN, LIRAN NAHUM, לירן'],
+  ['1345','ריאן קוז','RAYAN, RAYAN KUZ, ריאן'],
+  ['1339','עבדאללה אטרש','ABDALLAH, ABDALLH, ABDALLAH ATRASH, ABDALLH ATRASH, עבדאללה'],
+  ['1298','מאליק אבו סריה','MALEK, MALIK, MALIK ABU SARIA, מאליק'],
+  ['1309','עומר סלאימה','OMAR, OMAR SALAYMA, עומר'],
+  ['5','ימר טפרה','YEMER, ימר'],
+  ['1357','עימאד דויק','IMAD, IMAD DWIK, עימאד'],
+  ['1334','זמם טקלה','ZEMEM, ZEMEM TEKLE, זמם'],
+  ['1248','שחר אברהם','SHAHAR, SHAHAR AVRAHAM, שחר'],
+  ['1343','אדם סלאימה','ADAM, ADAM SALAYMA, אדם'],
+  ['1255','חשאן מוסטפא','HASSAN, HASSAN MUSTAFA, חשאן'],
+  ['1303','בשאר זרו','BASHAR, BASHAR ZARO, בשאר'],
+  ['','רועי יפת','ROI, ROI YAFFET, רועי'],
+  ['1206','ביתוני קייס','BITUNI, BITUNI KAIS, ביתוני'],
+  ['352','נור אבו חומוס','NUR, NUR ABU HUMMOS, נור'],
+  ['692','מוחמד רשק','MRISHQ, MOHAMMAD RASHEQ, MUHAMMAD RASHEQ, מוחמד'],
+  ['1250','ברהום אחמד','BARHUM, BARHUM AHMAD, ברהום'],
+  ['1328','דיאגו ליטרט','DIEGO, DIEGO LITERT, דיאגו'],
+  ['437','אברהם וורקנך','AVRAHAM WORKENECH, אברהם'],
+  ['1310','מהדי רשק','MAHDI, MAHDI RASHEQ, מהדי'],
+  ['1378','בת שבע עמאר','BAT SHEVA, BAT SHEVA AMAR, בת שבע'],
+  ['1351','פתחי דוויק','FATHI, FATHI DWIK, פתחי'],
+  ['161','חיים שבתאי','SHAB, HAIM SHABTAI, חיים']
+].map(([id, name, al, ex]) => ({id, name, aliases: al, exempt: !!ex}));
+
+let S = Object.assign(structuredClone(DEF), store.get('pb.settings', {}));
+let roster = store.get('pb.roster', null) || structuredClone(SEED);
+const maps = store.get('pb.maps', {});
+const state = {files: {h: null, w: null}, day: null, days: [], filter: 'all', q: '', open: new Set(), sample: false, rows: [], unmatched: []};
+const saveS = () => store.set('pb.settings', S);
+const saveR = () => store.set('pb.roster', roster);
+
+/* ---------- toast ---------- */
+function toast(msg, label, fn) {
+  const d = document.createElement('div');
+  d.innerHTML = '<span></span>';
+  d.firstChild.textContent = msg;
+  if (label) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { fn(); d.remove(); }; d.append(b); }
+  $('#toast').append(d);
+  setTimeout(() => d.remove(), label ? 8000 : 4000);
+}
+
+/* ---------- parsing helpers ---------- */
+function parseNum(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  let s = String(v ?? '').trim().replace(/[^\d.,-]/g, '');
+  if (!s) return 0;
+  if (s.includes(',') && s.includes('.')) s = s.replace(/,/g, '');
+  else if (/^-?\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g, '');
+  else s = s.replace(',', '.');
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+const EPOCH = Date.UTC(1899, 11, 30);
+const serialOf = (y, m, d) => Math.round((Date.UTC(y, m - 1, d) - EPOCH) / 864e5);
+function parseDay(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) return serialOf(v.getFullYear(), v.getMonth() + 1, v.getDate());
+  if (typeof v === 'number') return v >= 20000 && v < 80000 ? Math.floor(v) : null;
+  const s = String(v);
+  let m = s.match(/(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})/);
+  if (m) return serialOf(+m[1], +m[2], +m[3]);
+  m = s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+  if (m) { let y = +m[3]; if (y < 100) y += 2000; return serialOf(y, +m[2], +m[1]); } // ישראל: יום/חודש/שנה
+  return null;
+}
+function parseTime(v, dateV) {
+  if (v == null || v === '') return null;
+  let tod = null, day = null;
+  if (v instanceof Date) { tod = v.getHours() * 60 + v.getMinutes() + v.getSeconds() / 60; day = parseDay(v); }
+  else if (typeof v === 'number') {
+    if (v >= 0 && v < 1) tod = v * 1440;
+    else if (v >= 20000 && v < 80000) { day = Math.floor(v); tod = (v - day) * 1440; }
+  } else {
+    const s = String(v).trim();
+    const m = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm|AM|PM)?/);
+    if (m) {
+      let hh = +m[1]; const mm = +m[2], ss = +(m[3] || 0);
+      if (m[4]) { const pm = /pm/i.test(m[4]); if (pm && hh < 12) hh += 12; if (!pm && hh === 12) hh = 0; }
+      if (hh <= 24 && mm < 60) tod = hh * 60 + mm + ss / 60;
+      day = parseDay(s.replace(m[0], ''));
+    } else if (/^\d+(\.\d+)?$/.test(s)) return parseTime(parseFloat(s), dateV);
+  }
+  if (tod == null) return null;
+  tod = Math.round(tod * 60) / 60;
+  if (day == null && dateV !== undefined) day = parseDay(dateV);
+  return {tod, day};
+}
+const dayLabel = d => { const t = new Date(EPOCH + d * 864e5); return `${String(t.getUTCDate()).padStart(2, '0')}/${String(t.getUTCMonth() + 1).padStart(2, '0')}/${t.getUTCFullYear()}`; };
+
+/* ---------- names ---------- */
+const normName = s => String(s ?? '').toUpperCase().replace(/[׳'`"״]/g, '').replace(/[.,\-_/()[\]\\|:;]+/g, ' ').replace(/\d+/g, ' ').replace(/\s+/g, ' ').trim();
+const rev = s => s.split(' ').reverse().join(' ');
+const aliasList = e => String(e.aliases || '').split(/[,،\n]/).map(x => x.trim()).filter(Boolean);
+function buildIndex() {
+  const byId = new Map(), byName = new Map(), amb = new Map();
+  const put = (k, e) => {
+    if (!k) return;
+    const o = byName.get(k);
+    if (o && o !== e) { amb.set(k, [o.name, e.name]); return; }
+    byName.set(k, e);
+  };
+  for (const e of roster) {
+    const id = String(e.id || '').trim();
+    if (id) byId.set(id, e);
+    for (const n of [e.name, ...aliasList(e)]) {
+      if (/^\d+$/.test(n)) { byId.set(n, e); continue; }
+      const k = normName(n); put(k, e); if (k.includes(' ')) put(rev(k), e);
+    }
+  }
+  for (const k of amb.keys()) byName.delete(k);
+  return {byId, byName, amb, temp: new Map()};
+}
+function matchPicker(name, id, ix) {
+  let raw = String(name ?? '').trim();
+  let rid = String(id ?? '').trim().replace(/\.0+$/, '');
+  if (rid && !/^\d{1,7}$/.test(rid)) { if (!raw) raw = rid; rid = ''; }
+  if (!rid) { const m = raw.match(/(?:^|\s)(\d{1,7})(?=\s|$)/); if (m) rid = m[1]; }
+  const nn = normName(raw);
+  if (rid && ix.byId.has(rid)) return {key: 'e:' + roster.indexOf(ix.byId.get(rid)), entry: ix.byId.get(rid), id: rid};
+  for (const c of [nn, rev(nn)]) if (c && ix.byName.has(c)) { const e = ix.byName.get(c); return {key: 'e:' + roster.indexOf(e), entry: e, id: e.id || rid}; }
+  if (nn && ix.temp.has(nn)) return {key: ix.temp.get(nn), entry: null, id: rid};
+  const key = rid ? 'id:' + rid : 'n:' + (nn || raw.toUpperCase());
+  if (rid && nn) ix.temp.set(nn, key);
+  return {key, entry: null, id: rid};
+}
+
+/* ---------- column detection ---------- */
+const has = (n, a) => a.some(p => n.includes(p));
+const DET = {
+  name: n => has(n, ['מספר','קוד','id','פריט','מוצר','item','sku','לקוח','customer','ספק','supplier','מחסן','warehouse','תאריך','date','הזמנה','order','מיקום','location','שעה','time']) ? 0
+    : ['מלקט','שם מלקט','שם עובד','עובד','משתמש','שם משתמש','picker','user','username','user name','employee','operator'].includes(n) ? 10
+    : has(n, ['מלקט','עובד','משתמש','picker','user','employee','operator','מבצע']) ? 6 : (n === 'name' || n.startsWith('שם')) ? 3 : 0,
+  id: n => (has(n, ['עובד','מלקט','משתמש','employee','picker','user','operator']) && has(n, ['מספר','קוד','מס','id','no','#','number','num'])) ? 10 : ['id','מ.ע'].includes(n) ? 5 : 0,
+  date: n => has(n, ['update','עדכון']) ? 0 : has(n, ['תאריך','date']) && !has(n, ['שעה','time','זמן']) ? 8 : 0,
+  time: n => has(n, ['משך','duration','סה"כ','total','כמות']) ? 0 : has(n, ['חותמת','timestamp','datetime','date time','תאריך ושעה','תאריך ושעת']) ? 10 : has(n, ['שעת','זמן סריקה','זמן ליקוט','scan time','pick time']) ? 9 : has(n, ['שעה','זמן','time','סריקה','scan']) ? 6 : 0,
+  lines: n => has(n, ['תאריך','date','זמן','time','שעה','מספר שורה','line no','line number','line #','#']) ? 0 : has(n, ['שורות','lines']) ? 9 : has(n, ['שורה','line']) ? 4 : 0,
+  item: n => has(n, ['כמות','qty','quantity','תיאור','description']) ? 0 : has(n, ['מק"ט','מקט','sku','barcode','ברקוד','קוד פריט','item code']) ? 9 : has(n, ['שם','name']) ? (has(n, ['פריט','item']) ? 2 : 0) : has(n, ['פריט','item','מוצר','product']) ? 6 : 0,
+  qty: n => has(n, ['שורות','lines','משקל','weight']) ? 0 : has(n, ['כמות','qty','quantity','units','יחידות']) ? 8 : 0,
+  weight: n => has(n, ['ליחידה','per unit','unit weight','ליח']) ? 0 : has(n, ['משקל','weight','ק"ג','קג','kg','קילו']) ? 9 : 0
+};
+const FIELDS = {
+  h: [['name','שם מלקט'],['id','מספר עובד'],['time','שעת סריקה'],['date','תאריך'],['lines','שורות'],['item','פריט / מק"ט'],['qty','כמות']],
+  w: [['name','שם מלקט'],['id','מספר עובד'],['weight','משקל ק"ג'],['date','תאריך']]
+};
+const ORDER = {h: ['time','id','name','date','lines','item','qty'], w: ['weight','id','name','date']};
+const hnorm = h => String(h).trim().toLowerCase().replace(/\s+/g, ' ');
+function autoMap(headers, role) {
+  const used = new Set(), map = {};
+  for (const f of ORDER[role]) {
+    let best = -1, bs = 0;
+    headers.forEach((h, i) => { if (used.has(i)) return; const s = DET[f](hnorm(h)); if (s > bs) { bs = s; best = i; } });
+    map[f] = best; if (best >= 0) used.add(best);
+  }
+  return map;
+}
+function headerScore(row) { let s = 0; for (const c of row) { const n = hnorm(c); if (!n || /^[\d.,:\/\- ]+$/.test(n)) continue; for (const f in DET) if (DET[f](n) > 0) { s++; break; } } return s; }
+function tableFromAoa(aoa) {
+  let hi = -1, hs = 0;
+  for (let i = 0; i < Math.min(25, aoa.length); i++) { const s = headerScore(aoa[i] || []); if (s > hs) { hs = s; hi = i; } }
+  if (hi < 0) return null;
+  const width = Math.max(...aoa.slice(hi, hi + 50).map(r => r.length));
+  const headers = Array.from({length: width}, (_, i) => String(aoa[hi][i] ?? '').trim() || `עמודה ${i + 1}`);
+  const rows = aoa.slice(hi + 1).filter(r => r.some(c => c !== '' && c != null));
+  return {headers, rows, score: hs};
+}
+function guessRole(t, fname) {
+  const f = fname.toLowerCase();
+  if (/משקל|weight|kg/.test(f)) return 'w';
+  if (/היסטור|פעיל|history|log|סריק/.test(f)) return 'h';
+  const n = t.headers.map(hnorm);
+  const w = n.some(x => DET.weight(x)), tm = n.some(x => DET.time(x));
+  return w && !tm ? 'w' : 'h';
+}
+
+/* ---------- file reading ---------- */
+async function readFile(file) {
+  if (typeof XLSX === 'undefined') throw new Error('ספריית קריאת האקסל לא נטענה. בדוק חיבור לאינטרנט ורענן.');
+  const buf = await file.arrayBuffer();
+  let wb;
+  if (/\.(csv|txt)$/i.test(file.name)) {
+    let text;
+    try { text = new TextDecoder('utf-8', {fatal: true}).decode(buf); } catch { text = new TextDecoder('windows-1255').decode(buf); }
+    wb = XLSX.read(text.replace(/^﻿/, ''), {type: 'string', raw: true});
+  } else wb = XLSX.read(new Uint8Array(buf), {type: 'array'});
+  let best = null;
+  for (const sn of wb.SheetNames) {
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, defval: '', raw: true, blankrows: false});
+    const t = tableFromAoa(aoa);
+    if (t && (!best || t.score > best.score || (t.score === best.score && t.rows.length > best.rows.length))) { best = t; best.sheet = sn; }
+  }
+  if (!best) throw new Error(`לא נמצאה שורת כותרות בקובץ "${file.name}".`);
+  return best;
+}
+function setFile(role, t, fname) {
+  const sig = role + ':' + t.headers.join('|');
+  const auto = autoMap(t.headers, role);
+  const saved = maps[sig];
+  t.map = saved ? Object.assign(auto, saved) : auto;
+  t.sig = sig; t.fname = fname; t.role = role;
+  state.files[role] = t;
+}
+async function loadFiles(list, forced) {
+  const files = [...(list || [])];
+  if (!files.length) return;
+  if (state.sample) { state.files = {h: null, w: null}; state.sample = false; state.day = null; }
+  for (const f of files) {
+    try {
+      const t = await readFile(f);
+      const role = forced && files.length === 1 ? forced : guessRole(t, f.name);
+      setFile(role, t, f.name);
+      toast(`"${f.name}" נטען כ${role === 'h' ? 'היסטוריית סריקות' : 'דוח משקלים'} (${t.rows.length.toLocaleString('he-IL')} שורות)`);
+    } catch (e) { toast(e.message || `שגיאה בקריאת "${f.name}"`); }
+  }
+  state.day = null;
+  render();
+}
+
+/* ---------- calculation ---------- */
+const cell = (row, i) => (i == null || i < 0) ? '' : row[i];
+function compute() {
+  const ix = buildIndex();
+  const recs = new Map();
+  const get = (name, id, src) => {
+    const m = matchPicker(name, id, ix);
+    let r = recs.get(m.key);
+    if (!r) { r = {key: m.key, entry: m.entry, name: m.entry ? m.entry.name : (String(name || '').trim() || 'עובד ' + m.id), id: m.id, h: [], w: [], labels: new Set(), src: new Set()}; recs.set(m.key, r); }
+    if (!r.id && m.id) r.id = m.id;
+    const lab = String(name || id || '').trim(); if (lab) r.labels.add(lab);
+    r.src.add(src);
+    return r;
+  };
+  const H = state.files.h, W = state.files.w;
+  if (H) {
+    const mp = H.map;
+    for (const row of H.rows) {
+      const name = cell(row, mp.name), id = cell(row, mp.id);
+      if (String(name).trim() === '' && String(id).trim() === '') continue;
+      const dv = mp.date >= 0 ? cell(row, mp.date) : undefined;
+      const t = parseTime(cell(row, mp.time), dv);
+      get(name, id, 'h').h.push({
+        tod: t ? t.tod : null,
+        day: t && t.day != null ? t.day : (dv !== undefined ? parseDay(dv) : null),
+        lines: mp.lines >= 0 ? parseNum(cell(row, mp.lines)) : 1,
+        item: mp.item >= 0 ? String(cell(row, mp.item)).trim() : '',
+        qty: mp.qty >= 0 ? parseNum(cell(row, mp.qty)) : 0
+      });
+    }
+  }
+  if (W) {
+    const mp = W.map;
+    for (const row of W.rows) {
+      const name = cell(row, mp.name), id = cell(row, mp.id);
+      if (String(name).trim() === '' && String(id).trim() === '') continue;
+      const kg = parseNum(cell(row, mp.weight));
+      if (!(kg > 0)) continue;
+      get(name, id, 'w').w.push({kg, day: mp.date >= 0 ? parseDay(cell(row, mp.date)) : null});
+    }
+  }
+  // משמרות: סריקות עם תאריך מחולקות למשמרות לפי פער של 8 שעות, כך שמשמרת לילה נשארת שלמה
+  const days = new Set();
+  for (const r of recs.values()) {
+    const ab = r.h.filter(x => x.tod != null && x.day != null).sort((a, b) => (a.day * 1440 + a.tod) - (b.day * 1440 + b.tod));
+    let sd = null, prev = null;
+    for (const x of ab) { const a = x.day * 1440 + x.tod; if (prev == null || a - prev > 480) sd = x.day; x.sday = sd; x.abs = a; prev = a; }
+    for (const x of r.h) if (x.sday === undefined) x.sday = x.day;
+    for (const x of r.h) if (x.sday != null) days.add(x.sday);
+    for (const x of r.w) if (x.day != null) days.add(x.day);
+  }
+  state.days = [...days].sort((a, b) => a - b);
+  if (state.day == null || !days.has(state.day)) state.day = state.days.length ? state.days[state.days.length - 1] : null;
+  const inDay = d => state.day == null || d == null || d === state.day;
+
+  const div = Number(S.div) || 10, thr = Number(S.gap) || 15, allow = Number(S.allow) || 0;
+  const P = S.pen[S.mode] || DEF.pen.soft;
+  const tiers = [...S.tiers].filter(t => t.min > 0).sort((a, b) => b.min - a.min);
+  const out = [];
+  for (const r of recs.values()) {
+    const h = r.h.filter(x => inDay(x.sday)), w = r.w.filter(x => inDay(x.day));
+    if (!h.length && !w.length) continue;
+    const notes = [];
+    // זמנים
+    let ts;
+    const timed = h.filter(x => x.tod != null);
+    if (timed.length && timed.every(x => x.abs != null)) ts = timed.map(x => x.abs).sort((a, b) => a - b);
+    else {
+      ts = timed.map(x => x.tod).sort((a, b) => a - b);
+      if (ts.length > 1) { // בלי תאריך: אם הפער הגדול ביותר הוא באמצע היום, המשמרת חוצה חצות
+        let gi = 0, gm = ts[0] + 1440 - ts[ts.length - 1];
+        for (let i = 1; i < ts.length; i++) if (ts[i] - ts[i - 1] > gm) { gm = ts[i] - ts[i - 1]; gi = i; }
+        if (gi > 0) ts = [...ts.slice(gi), ...ts.slice(0, gi).map(x => x + 1440)];
+      }
+    }
+    let span = 0, brk = 0; const breaks = [];
+    for (let i = 1; i < ts.length; i++) { const g = ts[i] - ts[i - 1]; if (g >= thr) { brk += g; breaks.push([ts[i - 1], ts[i], g]); } }
+    if (ts.length >= 2) span = ts[ts.length - 1] - ts[0];
+    const net = Math.max(0, span - brk) / 60;
+    const lines = h.reduce((s, x) => s + Math.max(0, x.lines), 0);
+    const items = new Set(h.map(x => x.item).filter(Boolean)).size;
+    const qty = h.reduce((s, x) => s + x.qty, 0);
+    const kg = w.reduce((s, x) => s + x.kg, 0);
+    const wLines = kg / div;
+    const credited = Math.max(lines, wLines);
+    const extra = wLines > lines + 0.05 ? wLines - lines : 0;
+    let pace = 0, ok = true;
+    if (!h.length) { ok = false; notes.push('מופיע רק בדוח המשקלים, אין סריקות: לא חושב בונוס'); }
+    else if (ts.length < 2) { ok = false; notes.push('פחות משתי סריקות עם שעה: אי אפשר לחשב שעות נטו'); }
+    else if (net < 0.25) { ok = false; notes.push('פחות מרבע שעת עבודה נטו: לא חושב בונוס'); }
+    if (ok) pace = credited / net;
+    const tier = ok ? tiers.find(t => pace >= t.min) : null;
+    const rank = tier ? tiers.indexOf(tier) + 1 : 0;
+    const rate = tier ? Number(tier.rate) || 0 : 0;
+    const base = credited * rate;
+    const excess = Math.max(0, brk - allow);
+    const exempt = !!(r.entry && r.entry.exempt);
+    const pct = (excess > 0 && !exempt) ? Math.min(P.cap, excess * P.per) / 100 : 0;
+    const pen = base * pct;
+    const pay = Math.round((base - pen) * 100) / 100;
+    if (!r.entry) notes.push('לא משויך לרשימת העובדים');
+    if (exempt && excess > 0) notes.push('פטור מקיזוז הפסקות');
+    if (r.labels.size > 1) notes.push('אוחד מ־' + r.labels.size + ' כתיבים');
+    out.push({key: r.key, entry: r.entry, name: r.name, id: r.id, labels: [...r.labels], src: [...r.src], first: ts[0], last: ts[ts.length - 1], scans: h.length,
+      lines, items, qty, kg, credited, extra, net, pace, ok, tier: rank, rate, base, brk, breaks, excess, exempt, pct, pen, pay, notes});
+  }
+  out.sort((a, b) => b.pay - a.pay || b.base - a.base || b.pace - a.pace || a.name.localeCompare(b.name, 'he'));
+  out.forEach((r, i) => r.rank = i + 1);
+  state.rows = out;
+  state.unmatched = out.filter(r => !r.entry);
+  state.amb = ix.amb;
+  return out;
+}
+
+/* ---------- render ---------- */
+const tierLabel = r => r.tier ? `מדרגה ${r.tier} · ${fmt(r.rate, 2)} ₪` : (r.ok ? 'מתחת לסף' : 'אין חישוב');
+function renderFigs(rows) {
+  const tot = rows.reduce((s, r) => s + r.pay, 0), pen = rows.reduce((s, r) => s + r.pen, 0);
+  const win = rows.filter(r => r.pay > 0).length, cred = rows.reduce((s, r) => s + r.credited, 0);
+  const top = rows[0];
+  const figs = [
+    ['hi', money(tot), 'סה"כ לתשלום היום'],
+    ['', `${win} / ${rows.length}`, 'מלקטים זכאים'],
+    ['', fmt(cred, 0), 'שורות מזכות'],
+    [pen > 0 ? 'bad' : '', money(pen), 'קוזז בגלל הפסקות'],
+    ['nm', top && top.pay > 0 ? esc(top.name) : '—', top && top.pay > 0 ? 'מקום ראשון · ' + money(top.pay) : 'מקום ראשון']
+  ];
+  $('#figs').innerHTML = figs.map(([c, v, l]) => `<div class="fig ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+}
+function renderDays() {
+  const sel = $('#selDay');
+  if (!state.days.length) { sel.innerHTML = '<option>אין תאריך בקבצים</option>'; sel.disabled = true; $('#dayInfo').textContent = ''; return; }
+  sel.disabled = state.days.length < 2;
+  sel.innerHTML = state.days.map(d => `<option value="${d}" ${d === state.day ? 'selected' : ''}>${dayLabel(d)}</option>`).join('');
+  $('#dayInfo').textContent = state.days.length > 1 ? `בקבצים יש ${state.days.length} ימים. מוצג יום אחד.` : '';
+}
+function renderMap(role) {
+  const t = state.files[role], box = $(role === 'h' ? '#mapH' : '#mapW');
+  if (!t) return;
+  const sample = i => { if (i < 0) return ''; const v = t.rows.slice(0, 40).map(r => r[i]).filter(x => x !== '' && x != null).slice(0, 3); return v.map(x => typeof x !== 'number' ? String(x) : x > 0 && x < 1 ? clock(x * 1440) : x >= 20000 && x < 80000 ? dayLabel(Math.floor(x)) + (x % 1 ? ' ' + clock((x % 1) * 1440) : '') : String(x)).join(' · '); };
+  const req = role === 'h' ? ['time'] : ['weight'];
+  const miss = [];
+  if (t.map.name < 0 && t.map.id < 0) miss.push('שם מלקט או מספר עובד');
+  for (const f of req) if (t.map[f] < 0) miss.push(FIELDS[role].find(x => x[0] === f)[1]);
+  const hint = {lines: 'ללא: כל שורה בקובץ = שורת ליקוט אחת', item: 'ללא', qty: 'ללא', id: 'ללא', name: 'ללא', date: 'ללא', time: 'ללא', weight: 'ללא'};
+  box.innerHTML = `<div class="row between"><b style="color:var(--ink)">${esc(t.fname || '')}</b><span class="pill" style="background:var(--bg);color:var(--skyink)">${state.sample ? 'דוגמה · ' : ''}${t.rows.length.toLocaleString('he-IL')} שורות${t.sheet ? ' · גיליון ' + esc(t.sheet) : ''}</span></div>
+    ${miss.length ? `<div class="alert" style="margin-top:10px">חסר: ${esc(miss.join(', '))}. בחר את העמודה המתאימה.</div>` : ''}
+    <div class="map">${FIELDS[role].map(([f, lab]) => `<label for="m-${role}-${f}">${lab}</label>
+      <select id="m-${role}-${f}" data-role="${role}" data-f="${f}"><option value="-1">— ${hint[f]} —</option>${t.headers.map((h, i) => `<option value="${i}" ${t.map[f] === i ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
+      ${t.map[f] >= 0 ? `<div class="ex">${esc(sample(t.map[f]))}</div>` : ''}`).join('')}</div>`;
+}
+function renderUnmatched() {
+  const u = state.unmatched, box = $('#unmatched');
+  const amb = state.amb && state.amb.size ? `<div class="alert"><b>כינוי כפול ברשימת העובדים:</b> ${[...state.amb].map(([k, v]) => esc(`"${k}" (${v.join(' / ')})`)).join(', ')}. כינוי כזה לא משמש להתאמה עד שיתוקן.</div>` : '';
+  if (!u.length) { box.innerHTML = amb || (state.rows.length ? `<div class="alert ok small">כל ${state.rows.length} המלקטים זוהו ברשימת העובדים, בלי כפילויות.</div>` : ''); return; }
+  const opts = [...roster].map((e, i) => [i, e]).sort((a, b) => a[1].name.localeCompare(b[1].name, 'he')).map(([i, e]) => `<option value="${i}">${esc(e.name)}${e.id ? ' · ' + esc(e.id) : ''}</option>`).join('');
+  box.innerHTML = amb + `<div class="alert"><b>${u.length} שמות לא זוהו ברשימת העובדים.</b> שייך כל אחד לעובד קיים (השם יישמר ככינוי שלו), או הוסף אותו כעובד חדש. בלי שיוך, מלקט שמופיע בשני הקבצים בכתיב שונה ייספר פעמיים.
+    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>כפי שמופיע בקובץ</th><th>מספר</th><th>מקור</th><th>שורות / משקל</th><th>שייך ל</th></tr></thead><tbody>
+    ${u.map(r => `<tr><td>${esc(r.labels.join(' / '))}</td><td>${esc(r.id || '—')}</td><td>${r.src.map(s => s === 'h' ? 'היסטוריה' : 'משקלים').join(' + ')}</td><td class="num">${fmt(r.lines, 0)} / ${fmt(r.kg, 1)} ק"ג</td>
+    <td><select data-assign="${esc(r.key)}" style="min-width:12em"><option value="">בחר…</option><option value="new">הוסף כעובד חדש</option>${opts}</select></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+function filtered() {
+  const q = state.q.trim().toLowerCase();
+  return state.rows.filter(r => {
+    if (q && !(r.name.toLowerCase().includes(q) || String(r.id).includes(q) || r.labels.some(l => l.toLowerCase().includes(q)))) return false;
+    switch (state.filter) {
+      case 'win': return r.pay > 0;
+      case 'wt': return r.extra > 0;
+      case 'br': return r.excess > 0;
+      case 'low': return r.tier === 0;
+      case 'issue': return !r.ok || !r.entry;
+      default: return true;
+    }
+  });
+}
+function renderTable() {
+  const rows = filtered();
+  const tb = $('#tb');
+  if (!state.rows.length) { tb.innerHTML = `<tr><td colspan="15" class="muted" style="padding:28px;text-align:center;white-space:normal">אין נתונים ליום הזה. טען את קובץ היסטוריית הסריקות ואת דוח המשקלים.</td></tr>`; $('#tf').innerHTML = ''; return; }
+  if (!rows.length) { tb.innerHTML = `<tr><td colspan="15" class="muted" style="padding:20px;text-align:center">אין מלקטים שמתאימים לסינון.</td></tr>`; }
+  else tb.innerHTML = rows.map(r => {
+    const open = state.open.has(r.key);
+    const tierCls = r.tier ? 't' + Math.min(r.tier, 3) : 't0';
+    const det = open ? `<tr class="det"><td></td><td colspan="14">
+      <div><b>הפסקות שנספרו (${r.breaks.length}):</b> ${r.breaks.length ? r.breaks.map(b => `${clock(b[0])}–${clock(b[1])} (${fmt(b[2], 0)} דק')`).join(' · ') : 'אין'}</div>
+      <div><b>חישוב:</b> ${fmt(r.credited, 1)} שורות מזכות ÷ ${fmt(r.net, 2)} שעות נטו = קצב ${fmt(r.pace, 1)} → ${esc(tierLabel(r))} → בסיס ${money(r.base)}${r.pct ? ` − קיזוז ${fmt(r.pct * 100, 1)}% (${fmt(r.excess, 0)} דק' מעל ${S.allow})` : ''} = <b>${money(r.pay)}</b></div>
+      <div><b>כתיבים שאוחדו:</b> ${esc(r.labels.join(' · '))}${r.id ? ` · מספר עובד ${esc(r.id)}` : ''} · ${r.scans.toLocaleString('he-IL')} סריקות${r.qty ? ` · ${fmt(r.qty, 0)} יחידות` : ''}</div>
+      ${r.notes.length ? `<div><b>הערות:</b> ${esc(r.notes.join(' · '))}</div>` : ''}</td></tr>` : '';
+    return `<tr class="r" data-k="${esc(r.key)}" aria-expanded="${open}">
+      <td class="num muted">${r.rank}</td>
+      <td><b>${esc(r.name)}</b>${r.id ? ` <span class="muted small">${esc(r.id)}</span>` : ''}${!r.entry ? '<span class="note n-x">לא משויך</span>' : ''}${!r.ok ? '<span class="note n-x">בדוק</span>' : ''}</td>
+      <td class="num">${r.first != null ? clock(r.first) + '–' + clock(r.last) : '—'}</td>
+      <td class="num">${fmt(r.lines, 0)}</td>
+      <td class="num">${r.items ? fmt(r.items, 0) : '—'}</td>
+      <td class="num">${fmt(r.kg, 1)}</td>
+      <td class="num"><b>${fmt(r.credited, 1)}</b>${r.extra ? `<span class="note n-w">+${fmt(r.extra, 1)} ממשקל</span>` : ''}</td>
+      <td class="num">${fmt(r.net, 2)}</td>
+      <td class="num"><b>${r.ok ? fmt(r.pace, 1) : '—'}</b></td>
+      <td><span class="tier ${tierCls}">${esc(tierLabel(r))}</span></td>
+      <td class="num">${money(r.base)}</td>
+      <td class="num">${fmt(r.brk, 0)}</td>
+      <td class="num">${r.excess > 0 ? `<b style="color:var(--pinkink)">${fmt(r.excess, 0)}</b>${r.exempt ? '<span class="note n-w">פטור</span>' : ''}` : '<span class="zero">0</span>'}</td>
+      <td class="num">${r.pen > 0 ? `<span style="color:var(--pinkink)">${money(r.pen)} (${fmt(r.pct * 100, 1)}%)</span>` : '<span class="zero">—</span>'}</td>
+      <td class="num pay ${r.pay > 0 ? '' : 'zero'}">${money(r.pay)}</td></tr>${det}`;
+  }).join('');
+  const sum = k => rows.reduce((s, r) => s + r[k], 0);
+  $('#tf').innerHTML = `<tr><td></td><td>סה"כ (${rows.length})</td><td></td><td class="num">${fmt(sum('lines'), 0)}</td><td></td><td class="num">${fmt(sum('kg'), 1)}</td><td class="num">${fmt(sum('credited'), 1)}</td><td class="num">${fmt(sum('net'), 2)}</td><td></td><td></td><td class="num">${money(sum('base'))}</td><td class="num">${fmt(sum('brk'), 0)}</td><td></td><td class="num">${sum('pen') > 0 ? money(sum('pen')) : '—'}</td><td class="num pay">${money(sum('pay'))}</td></tr>`;
+}
+function renderPlasma() {
+  if (!$('#plasma').classList.contains('on')) return;
+  const rows = state.rows.filter(r => r.scans > 0);
+  const tot = rows.reduce((s, r) => s + r.pay, 0), win = rows.filter(r => r.pay > 0).length;
+  const dl = state.day != null ? dayLabel(state.day) : new Date().toLocaleDateString('he-IL');
+  $('#plTitle').textContent = 'דירוג בונוס יומי · ' + dl;
+  $('#plTot').innerHTML = `${win} מתוך ${rows.length} זכאים · סה"כ <b>${money(tot)}</b>`;
+  const list = $('#plList');
+  if (!rows.length) { list.style.gridTemplateRows = ''; list.innerHTML = '<div class="pr" style="--fs:32px;border:0">אין נתונים להצגה. טען את קבצי היום.</div>'; return; }
+  const cols = rows.length <= 10 ? 1 : rows.length <= 32 ? 2 : 3;
+  const per = Math.ceil(rows.length / cols);
+  list.style.gridTemplateColumns = `repeat(${cols}, minmax(0,1fr))`;
+  list.style.gridTemplateRows = `repeat(${per}, minmax(0,1fr))`;
+  const rh = list.clientHeight / per;
+  const fs = Math.max(12, Math.min(rh * 0.4, cols === 1 ? 40 : 32));
+  list.style.setProperty('--fs', fs + 'px');
+  list.innerHTML = rows.map(r => `<div class="pr ${r.rank <= 3 && r.pay > 0 ? 'top' + r.rank : ''} ${rh < 52 ? 'compact' : ''}">
+    <span class="rk">${r.rank}</span>
+    <span class="nm"><b>${esc(r.name)}</b><span>${fmt(r.credited, 0)} שורות · קצב ${r.ok ? fmt(r.pace, 0) : '—'} · ${fmt(r.net, 1)} ש' נטו</span></span>
+    ${r.extra ? `<span class="tg wt">+${fmt(r.extra, 0)} ממשקל</span>` : ''}
+    ${S.plBr && r.excess > 0 && !r.exempt ? `<span class="tg br">+${fmt(r.excess, 0)} דק' הפסקה</span>` : ''}
+    <span class="tg ${r.tier ? 'on' : 'off'}">${r.tier ? 'מדרגה ' + r.tier : 'מתחת לסף'}</span>
+    <span class="pv ${r.pay > 0 ? '' : 'z'}">${money(r.pay)}</span></div>`).join('');
+}
+function renderSettings() {
+  $('#sDiv').value = S.div; $('#sGap').value = S.gap; $('#sAllow').value = S.allow; $('#sMode').value = S.mode;
+  $('#sPer').value = S.pen[S.mode].per; $('#sCap').value = S.pen[S.mode].cap; $('#sPlBr').checked = !!S.plBr;
+  $('#sModeTxt').textContent = `${S.pen[S.mode].per}% לכל דקת חריגה, עד ${S.pen[S.mode].cap}% מהבונוס`;
+  $('#tiers').innerHTML = S.tiers.map((t, i) => `<tr><td>מדרגה ${i + 1}</td><td><input type="number" step="1" min="0" data-t="${i}" data-k="min" value="${t.min}" aria-label="קצב מינימלי מדרגה ${i + 1}" style="width:7em"></td><td><input type="number" step="0.01" min="0" data-t="${i}" data-k="rate" value="${t.rate}" aria-label="תעריף מדרגה ${i + 1}" style="width:7em"></td></tr>`).join('');
+}
+function renderRoster() {
+  $('#rosterBody').innerHTML = roster.map((e, i) => `<tr>
+    <td><input data-r="${i}" data-k="id" value="${esc(e.id)}" inputmode="numeric" aria-label="מספר עובד" style="width:6em"></td>
+    <td><input data-r="${i}" data-k="name" value="${esc(e.name)}" aria-label="שם" style="min-width:10em"></td>
+    <td><input data-r="${i}" data-k="aliases" value="${esc(e.aliases)}" aria-label="כינויים" style="min-width:18em"></td>
+    <td style="text-align:center"><input type="checkbox" data-r="${i}" data-k="exempt" ${e.exempt ? 'checked' : ''} aria-label="פטור מקיזוז" style="width:22px;min-height:22px"></td>
+    <td><button type="button" data-del="${i}" aria-label="מחק עובד" style="min-height:38px">מחק</button></td></tr>`).join('');
+}
+function render() {
+  const rows = compute();
+  $('#sampleNote').hidden = !state.sample;
+  renderDays(); renderFigs(rows); renderMap('h'); renderMap('w'); renderUnmatched(); renderTable(); renderPlasma();
+}
+
+/* ---------- export ---------- */
+const HEAD = ['מקום','מלקט','מספר עובד','שעת התחלה','שעת סיום','שורות','פריטים','משקל ק"ג','שורות מזכות','שעות נטו','קצב','מדרגה','בונוס בסיס','דקות הפסקה','דקות חריגה','% קיזוז','קיזוז ₪','לתשלום ₪','הערות'];
+const line = r => [r.rank, r.name, r.id, clock(r.first), clock(r.last), r.lines, r.items, r.kg.toFixed(1), r.credited.toFixed(1), r.net.toFixed(2), r.pace.toFixed(1), tierLabel(r), r.base.toFixed(2), Math.round(r.brk), Math.round(r.excess), (r.pct * 100).toFixed(1), r.pen.toFixed(2), r.pay.toFixed(2), r.notes.join('; ')];
+function csv() {
+  const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return '﻿' + [HEAD, ...state.rows.map(line)].map(r => r.map(q).join(',')).join('\r\n');
+}
+
+/* ---------- sample day ---------- */
+function sampleData() {
+  let seed = 20261215; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const now = new Date(); const ds = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+  const P = [ // שם בהיסטוריה, שם בדוח המשקלים, קצב, הפסקות, ק"ג לשורה
+    ['אשרף נתשה 644', 'ASHRAF NATSHA', 84, [30, 18], 6],
+    ['1276 עסאם נתשה', 'ESSAM', 46, [25, 20], 17],
+    ['עיסא אדריס', 'ISSAI', 72, [40, 35, 22], 5],
+    ['יעל סימון', 'YAEL SIMON', 69, [30], 5],
+    ['לירז אברהם', 'LIRAZ', 61, [25, 30, 28], 6],
+    ['אחמד תפאחה', 'AHMAD TAFAHA', 78, [45, 32], 7],
+    ['לביא בושרי', 'LAVI', 50, [30], 4],
+    ['ריאן קוז', 'RAYAN KUZ', 64, [20, 25], 6],
+    ['שחר אברהם', 'SHAHAR AVRAHAM', 72, [30, 15], 5]
+  ];
+  const hh = m => { const x = Math.round(m * 60); return `${String(Math.floor(x / 3600) % 24).padStart(2, '0')}:${String(Math.floor(x / 60) % 60).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+  const H = [['דוח פעילות מלקטים'], [], ['תאריך', 'מלקט', 'שעת סריקה', 'מק"ט', 'כמות']], W = [['תאריך', 'שם משתמש', 'משקל (ק"ג)']];
+  P.forEach(([hn, wn, pace, brs, kpl], k) => {
+    let t = 360 + k * 7 + rnd() * 20; const end = t + 510; let lines = 0;
+    const at = brs.map((_, i) => t + 120 + i * 150 + rnd() * 40);
+    while (t < end) {
+      H.push([ds, hn, hh(t), 'SKU-' + (1000 + Math.floor(rnd() * 900)), 1 + Math.floor(rnd() * 6)]); lines++;
+      t += (60 / pace) * (0.4 + rnd() * 1.2);
+      if (rnd() < 0.01) t += 4 + rnd() * 8;
+      const b = at.findIndex(a => a != null && t >= a);
+      if (b >= 0) { t += brs[b]; at[b] = null; }
+    }
+    W.push([ds, wn, Math.round(lines * kpl * (0.8 + rnd() * 0.4) * 10) / 10]);
+  });
+  W.push([ds, 'M.KHATIB', 640.5]);
+  const h = tableFromAoa(H), w = tableFromAoa(W);
+  setFile('h', h, 'דוגמה – היסטוריית סריקות'); setFile('w', w, 'דוגמה – דוח משקלים');
+  state.sample = true;
+}
+
+/* ---------- events ---------- */
+$('#inAll').addEventListener('change', e => { loadFiles(e.target.files); e.target.value = ''; });
+$('#inH').addEventListener('change', e => { loadFiles(e.target.files, 'h'); e.target.value = ''; });
+$('#inW').addEventListener('change', e => { loadFiles(e.target.files, 'w'); e.target.value = ''; });
+for (const [id, role] of [['#dropH', 'h'], ['#dropW', 'w']]) {
+  const z = $(id);
+  z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); });
+  z.addEventListener('dragleave', () => z.classList.remove('over'));
+  z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); loadFiles(e.dataTransfer.files, role); });
+}
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('select[data-f]')) {
+    const f = state.files[t.dataset.role]; f.map[t.dataset.f] = Number(t.value);
+    maps[f.sig] = f.map; store.set('pb.maps', maps); render();
+  } else if (t.matches('select[data-assign]')) {
+    const r = state.rows.find(x => x.key === t.dataset.assign); if (!r || !t.value) return;
+    if (t.value === 'new') {
+      const nm = r.labels.find(l => /[֐-׿]/.test(l)) || r.labels[0] || ('עובד ' + r.id);
+      roster.push({id: r.id || '', name: normName(nm) ? nm.replace(/\s*\d+\s*/g, ' ').trim() : nm, aliases: r.labels.filter(l => l !== nm).join(', '), exempt: false});
+      toast(`"${nm}" נוסף לרשימת העובדים`);
+    } else {
+      const e2 = roster[Number(t.value)];
+      const add = r.labels.map(l => l.replace(/(?:^|\s)\d{1,7}(?=\s|$)/g, ' ').trim()).filter(l => l && !aliasList(e2).includes(l) && l !== e2.name);
+      if (r.id && !e2.id) e2.id = r.id; else if (r.id && r.id !== e2.id) add.push(r.id);
+      e2.aliases = [...aliasList(e2), ...add].join(', ');
+      toast(`שויך ל${e2.name}. הכתיב נשמר ככינוי.`);
+    }
+    saveR(); renderRoster(); render();
+  } else if (t.id === 'selDay') { state.day = Number(t.value); render(); }
+  else if (t.matches('#rosterBody input')) {
+    const e2 = roster[Number(t.dataset.r)]; const k = t.dataset.k;
+    e2[k] = k === 'exempt' ? t.checked : t.value.trim(); saveR(); render();
+  } else if (t.matches('#tiers input')) {
+    S.tiers[Number(t.dataset.t)][t.dataset.k] = Number(t.value) || 0; saveS(); render();
+  } else if (['sDiv','sGap','sAllow','sPer','sCap','sMode','sPlBr'].includes(t.id)) {
+    if (t.id === 'sMode') S.mode = t.value;
+    else if (t.id === 'sPer') S.pen[S.mode].per = Number(t.value) || 0;
+    else if (t.id === 'sCap') S.pen[S.mode].cap = Math.min(100, Number(t.value) || 0);
+    else if (t.id === 'sPlBr') S.plBr = t.checked;
+    else S[{sDiv: 'div', sGap: 'gap', sAllow: 'allow'}[t.id]] = Number(t.value) || DEF[{sDiv: 'div', sGap: 'gap', sAllow: 'allow'}[t.id]];
+    saveS(); renderSettings(); render();
+  }
+});
+$('#rosterBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  const i = Number(b.dataset.del); const [gone] = roster.splice(i, 1); saveR(); renderRoster(); render();
+  toast(`"${gone.name}" נמחק מהרשימה`, 'בטל', () => { roster.splice(i, 0, gone); saveR(); renderRoster(); render(); });
+});
+$('#btnAddEmp').addEventListener('click', () => { roster.push({id: '', name: '', aliases: '', exempt: false}); renderRoster(); const ins = $('#rosterBody').querySelectorAll('tr:last-child input'); ins[1]?.focus(); });
+$('#btnRosterCopy').addEventListener('click', async () => {
+  const txt = JSON.stringify(roster);
+  try { await navigator.clipboard.writeText(txt); toast('רשימת העובדים הועתקה. שמור אותה בקובץ טקסט כגיבוי.'); }
+  catch { const ta = $('#rosterTxt'); ta.hidden = false; ta.value = txt; ta.select(); toast('לא ניתן להעתיק אוטומטית: הרשימה מוצגת בתיבה, העתק אותה ידנית.'); }
+});
+$('#btnRosterLoad').addEventListener('click', () => {
+  const ta = $('#rosterTxt');
+  if (ta.hidden || !ta.value.trim()) { ta.hidden = false; ta.value = ''; ta.focus(); return; }
+  try {
+    const arr = JSON.parse(ta.value);
+    if (!Array.isArray(arr) || !arr.every(x => x && typeof x.name === 'string')) throw 0;
+    const old = roster;
+    roster = arr.map(x => ({id: String(x.id || ''), name: x.name, aliases: Array.isArray(x.aliases) ? x.aliases.join(', ') : String(x.aliases || ''), exempt: !!x.exempt}));
+    saveR(); renderRoster(); render(); ta.hidden = true;
+    toast(`נטענו ${roster.length} עובדים`, 'בטל', () => { roster = old; saveR(); renderRoster(); render(); });
+  } catch { toast('הטקסט אינו רשימת עובדים תקינה.'); }
+});
+$('#btnDefaults').addEventListener('click', () => { const old = S; S = structuredClone(DEF); saveS(); renderSettings(); render(); toast('הכללים הוחזרו לברירת המחדל', 'בטל', () => { S = old; saveS(); renderSettings(); render(); }); });
+$('#filters').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.filter = b.dataset.f;
+  for (const x of $('#filters').children) x.setAttribute('aria-pressed', x === b);
+  renderTable();
+});
+$('#search').addEventListener('input', e => { state.q = e.target.value; renderTable(); });
+$('#tb').addEventListener('click', e => {
+  const tr = e.target.closest('tr.r'); if (!tr) return;
+  const k = tr.dataset.k; state.open.has(k) ? state.open.delete(k) : state.open.add(k); renderTable();
+});
+$('#btnReset').addEventListener('click', () => {
+  const old = {files: state.files, sample: state.sample, day: state.day};
+  state.files = {h: null, w: null}; state.sample = false; state.day = null; state.open.clear();
+  $('#mapH').textContent = 'גרור לכאן קובץ, או בחר.'; $('#mapW').textContent = 'גרור לכאן קובץ, או בחר.';
+  render();
+  toast('הנתונים נוקו. הכללים ורשימת העובדים נשמרו.', 'בטל', () => { Object.assign(state, old); render(); });
+});
+$('#btnCsv').addEventListener('click', () => {
+  if (!state.rows.length) return toast('אין נתונים לייצוא.');
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv()], {type: 'text/csv;charset=utf-8'}));
+    a.download = `בונוס_מלקטים_${(state.day != null ? dayLabel(state.day) : 'יומי').replace(/\//g, '-')}.csv`;
+    document.body.append(a); a.click(); a.remove();
+    toast('קובץ CSV ירד. אם לא ירד, השתמש ב"העתק לאקסל".');
+  } catch { toast('ההורדה נחסמה. השתמש ב"העתק לאקסל".'); }
+});
+$('#btnCopy').addEventListener('click', async () => {
+  if (!state.rows.length) return toast('אין נתונים להעתקה.');
+  const tsv = [HEAD, ...state.rows.map(line)].map(r => r.map(v => String(v ?? '').replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
+  try { await navigator.clipboard.writeText(tsv); toast('הטבלה הועתקה. הדבק באקסל (Ctrl+V).'); } catch { toast('הדפדפן חסם העתקה.'); }
+});
+$('#btnPrint').addEventListener('click', () => { try { window.print(); } catch { toast('ההדפסה חסומה כאן. פתח את הקובץ ישירות בדפדפן.'); } });
+const plasma = $('#plasma');
+$('#btnPlasma').addEventListener('click', () => { plasma.classList.add('on'); renderPlasma(); $('#plClose').focus(); });
+$('#plClose').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); plasma.classList.remove('on'); });
+$('#plFull').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else plasma.requestFullscreen?.().catch(() => toast('מסך מלא נחסם כאן. במחשב הפלזמה לחץ F11.'));
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && plasma.classList.contains('on') && !document.fullscreenElement) $('#plClose').click(); });
+const ro = new ResizeObserver(() => renderPlasma()); ro.observe(plasma);
+
+/* ---------- start ---------- */
+renderSettings(); renderRoster();
+try { sampleData(); } catch (e) { console.error(e); }
+render();
+}
+</script>
+</body>
+</html>
