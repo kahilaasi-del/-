@@ -106,11 +106,15 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
 .pl-head .tot{font-size:clamp(18px,2.2vw,36px);font-weight:300;color:#b9cfe6}
 .pl-head .tot b{color:var(--sky);font-weight:700}
 .pl-ctl{display:flex;gap:8px}
-#plList{flex:1;display:flex;gap:2.5vw;margin-top:1vh;min-height:0;overflow-y:auto}
-#plList.slim .pr{grid-template-columns:2.2em minmax(5em,1fr) 3.4em 2.8em 4.8em 5em}
+#plList{flex:1;display:flex;align-items:flex-start;gap:2.5vw;margin-top:1vh;min-height:0;overflow-y:auto}
+#plList.slim .pr{grid-template-columns:2em minmax(5em,1fr) 3.2em 2.6em 4.6em 4.6em 4.9em;column-gap:.45em}
+.pr .pb{text-align:end;color:#b9cfe6;font-variant-numeric:tabular-nums}
+.pr .pb s{color:#ff9ab6}
 #plList.slim .ch,#plList.slim .cb{display:none}
-.pcol{flex:1 1 0;display:grid;min-height:0;font-size:var(--fs,24px)}
-.pr{display:grid;grid-template-columns:2.6em minmax(6em,1fr) 3.6em 3em 3.2em 4.4em 5.6em 5.2em;align-items:center;column-gap:.6em;border-bottom:1px solid rgba(255,255,255,.1);overflow:hidden;white-space:nowrap}
+.pcol{flex:1 1 0;display:grid;min-height:100%;align-content:stretch;font-size:var(--fs,24px)}
+.wv{min-height:30px;font-size:12.5px;padding:0 8px;margin-inline-start:6px}
+#btnWaiveAll[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pr{display:grid;grid-template-columns:2.6em minmax(6em,1fr) 3.6em 3em 3.2em 4.4em 5.6em 5.4em 5.4em;align-items:center;column-gap:.6em;border-bottom:1px solid rgba(255,255,255,.1);overflow:hidden;white-space:nowrap}
 .pr>*{overflow:hidden;text-overflow:ellipsis}
 .pr .n{text-align:center;font-variant-numeric:tabular-nums;direction:ltr}
 .pr .nm{font-weight:700}
@@ -125,7 +129,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
 .pr .pv.z{color:#7f97b3;font-weight:500}
 .pr.champ{background:linear-gradient(90deg,rgba(143,211,255,.05),rgba(255,200,60,.22));border-bottom-color:rgba(255,200,60,.5)}
 .pr.champ .nm::after{content:"אלוף";font-size:.6em;margin-inline-start:.6em;padding:.1em .55em;border-radius:.35em;background:#ffc83c;color:#3a2600;vertical-align:middle}
-.pr.hd{font-size:.72em;color:#9fb6cf;font-weight:700;border-bottom-color:rgba(255,255,255,.25)}
+.pr.hd{font-size:.78em;min-height:2em;color:#9fb6cf;font-weight:700;border-bottom-color:rgba(255,255,255,.25)}
 .pr.hd span{white-space:normal;line-height:1.1}
 .sec{display:flex;align-items:center;gap:.6em;font-size:.8em;font-weight:700;border-bottom:2px solid;padding-top:.3em}
 .sec small{font-weight:400;color:#b9cfe6;font-size:.85em}
@@ -196,6 +200,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
   <div class="row between">
    <h2 id="hRes">תוצאות למנהלים</h2>
    <div class="row noprint">
+    <button id="btnWaiveAll" type="button" aria-pressed="false">בטל את כל הקיזוזים היום</button>
     <button id="btnCopy" type="button">העתק לאקסל</button>
     <button id="btnCsv" type="button">הורד CSV</button>
     <button id="btnPrint" type="button">הדפסה</button>
@@ -217,7 +222,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
   </div>
   <p class="muted small noprint" style="margin:10px 0">לחיצה על שורה מציגה את פירוט ההפסקות, השמות שאוחדו והערות.</p>
   <div class="scroll"><table id="tbl" class="stack"><thead><tr>
-   <th>#</th><th>מלקט</th><th>שעות פעילות</th><th>שורות</th><th>פריטים</th><th>משקל ק"ג</th><th>שורות מזכות</th><th>שעות נטו</th><th>קצב לשעה</th><th>מדרגה</th><th>בונוס בסיס</th><th>הפסקות (דק')</th><th>חריגה (דק')</th><th>קיזוז</th><th>לתשלום</th>
+   <th>#</th><th>מלקט</th><th>שעות פעילות</th><th>שורות</th><th>פריטים</th><th>משקל ק"ג</th><th>שורות מזכות</th><th>שעות נטו</th><th>קצב לשעה</th><th>מדרגה</th><th>לפני קיזוז</th><th>הפסקות (דק')</th><th>חריגה (דק')</th><th>קיזוז</th><th>לתשלום</th>
   </tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
  </div>
 </section>
@@ -338,6 +343,13 @@ const maps = store.get('pb.maps', {});
 const state = {files: {h: null, w: null}, day: null, days: [], filter: 'all', q: '', open: new Set(), sample: false, rows: [], unmatched: []};
 const saveS = () => store.set('pb.settings', S);
 const saveR = () => store.set('pb.roster2', roster);
+// ביטול קיזוז בהחלטת מנהל: נשמר לכל יום בנפרד, כדי שלא יעבור אוטומטית ליום הבא
+const waiveKey = r => String(r.id || normName(r.name));
+const dayK = () => String(state.day ?? 'none');
+const W8 = () => store.get('pb.waive', {});
+const waives = () => (W8()[dayK()] || {}).list || [];
+const waiveAll = () => !!(W8()[dayK()] || {}).all;
+function setWaive(fn) { const w = W8(); const d = w[dayK()] || {list: [], all: false}; fn(d); w[dayK()] = d; store.set('pb.waive', w); }
 
 /* ---------- toast ---------- */
 function toast(msg, label, fn) {
@@ -636,14 +648,17 @@ function compute() {
     const base = credited * rate;
     const excess = Math.max(0, brk - allow);
     const exempt = !!(r.entry && r.entry.exempt);
-    const pct = (excess > 0 && !exempt) ? Math.min(P.cap, excess * P.per) / 100 : 0;
-    const pen = base * pct;
+    const wk = waiveKey(r), waived = !exempt && excess > 0 && (waiveAll() || waives().includes(wk));
+    const pct0 = (excess > 0 && !exempt) ? Math.min(P.cap, excess * P.per) / 100 : 0;
+    const pct = waived ? 0 : pct0;
+    const pen = base * pct, penWaived = waived ? base * pct0 : 0;
+    if (waived) notes.push(`קיזוז של ${money(penWaived)} בוטל בהחלטת מנהל`);
     const pay = Math.round((base - pen) * 100) / 100;
     if (!r.entry) notes.push('לא משויך לרשימת העובדים');
     if (exempt && excess > 0) notes.push('פטור מקיזוז הפסקות');
     if (r.labels.size > 1) notes.push('אוחד מ־' + r.labels.size + ' כתיבים');
     out.push({key: r.key, entry: r.entry, name: r.name, id: r.id, labels: [...r.labels], src: [...r.src], first: ts[0], last: ts[ts.length - 1], scans: h.length,
-      lines, items, qty, kg, credited, extra, net, pace, ok, tier: rank, rate, base, brk, breaks, excess, exempt, pct, pen, pay, notes});
+      lines, items, qty, kg, credited, extra, net, pace, ok, tier: rank, rate, base, brk, breaks, excess, exempt, pct, pen, pay, notes, wk, waived, penWaived});
   }
   out.sort((a, b) => b.pay - a.pay || b.base - a.base || b.pace - a.pace || a.name.localeCompare(b.name, 'he'));
   out.forEach((r, i) => r.rank = i + 1);
@@ -736,7 +751,8 @@ function renderTable() {
         <dt>שורות מזכות</dt><dd>${fmt(r.credited, 1)}${r.extra ? ` <span class="muted">(${fmt(r.lines, 0)} בפועל, ${fmt(r.kg, 0)} ק"ג ÷ ${S.div})</span>` : ''}</dd>
         <dt>שעות נטו</dt><dd>${fmt(r.net, 2)} <span class="muted">(${r.first != null ? rng(r.first, r.last) : '—'} פחות ${fmt(r.brk, 0)} דק' הפסקה)</span></dd>
         <dt>קצב לשעה</dt><dd>${r.ok ? fmt(r.pace, 1) : '—'} ← ${esc(tierLabel(r))}</dd>
-        <dt>בונוס בסיס</dt><dd>${money(r.base)}</dd>
+        <dt>לפני קיזוז</dt><dd>${money(r.base)}</dd>
+        ${r.waived ? `<dt>קיזוז</dt><dd><s>${money(r.penWaived)}</s> בוטל בהחלטת מנהל</dd>` : ''}
         ${r.pct ? `<dt>קיזוז</dt><dd>${money(r.pen)} <span class="muted">(${fmt(r.pct * 100, 1)}%, ${fmt(r.excess, 0)} דק' מעל ${S.allow})</span></dd>` : ''}
         <dt>לתשלום</dt><dd><b>${money(r.pay)}</b></dd></dl></div>
       <div class="dsec"><b>כתיבים שאוחדו</b><div>${esc(r.labels.join(' · '))}${r.id ? ` · מספר עובד ${esc(r.id)}` : ''} · ${r.scans.toLocaleString('he-IL')} סריקות${r.qty ? ` · ${fmt(r.qty, 0)} יחידות` : ''}</div></div>
@@ -755,7 +771,7 @@ function renderTable() {
       <td class="num">${money(r.base)}</td>
       <td class="num">${fmt(r.brk, 0)}</td>
       <td class="num">${r.excess > 0 ? `<b style="color:var(--pinkink)">${fmt(r.excess, 0)}</b>${r.exempt ? '<span class="note n-w">פטור</span>' : ''}` : '<span class="zero">0</span>'}</td>
-      <td class="num">${r.pen > 0 ? `<span style="color:var(--pinkink)">${money(r.pen)} (${fmt(r.pct * 100, 1)}%)</span>` : '<span class="zero">—</span>'}</td>
+      <td class="num">${r.pen > 0 ? `<span style="color:var(--pinkink)">${money(r.pen)} (${fmt(r.pct * 100, 1)}%)</span> <button type="button" class="wv" data-waive="${esc(r.wk)}">בטל קיזוז</button>` : r.waived ? `<s class="zero">${money(r.penWaived)}</s> <span class="note n-w">בוטל</span> <button type="button" class="wv" data-unwaive="${esc(r.wk)}">החזר</button>` : '<span class="zero">—</span>'}</td>
       <td class="num pay ${r.pay > 0 ? '' : 'zero'}">${money(r.pay)}</td></tr>${det}`;
   }).join('');
   const sum = k => rows.reduce((s, r) => s + r[k], 0);
@@ -772,8 +788,9 @@ function plasmaRow(r, pos) {
     <span class="n">${fmt(r.credited, 0)}${r.extra ? `<span class="wt">+${fmt(r.extra, 0)}</span>` : ''}</span>
     <span class="n">${r.ok ? fmt(r.pace, 0) : '—'}</span>
     <span class="n ch">${fmt(r.net, 1)}</span>
-    <span class="n br cb">${S.plBr && r.excess > 0 && !r.exempt ? '+' + fmt(r.excess, 0) : ''}</span>
+    <span class="n br cb">${S.plBr && r.excess > 0 && !r.exempt && !r.waived ? '+' + fmt(r.excess, 0) : ''}</span>
     <span class="tg ${r.tier ? 'on' : 'off'}">${r.tier ? 'מדרגה ' + r.tier : r.ok ? 'מתחת לסף' : '—'}</span>
+    <span class="pb">${r.pen > 0 ? `<s>${fmt(r.base, 2)}</s>` : r.base > 0 ? fmt(r.base, 2) : ''}</span>
     <span class="pv ${r.pay > 0 ? '' : 'z'}">${money(r.pay)}</span></div>`;
 }
 function renderPlasma() {
@@ -809,14 +826,15 @@ function renderPlasma() {
     rowsPer = Math.max(...chunks.map(c => c.length)) + 1;
     fs = Math.max(12, Math.min(H / rowsPer * 0.48, cols === 1 ? 40 : 30));
     colW = (W - gap * (cols - 1)) / cols;
-    if (cols === 1 || colW >= fs * 26) break;
+    if (cols === 1 || colW >= fs * 32) break;
   }
-  const slim = colW < fs * 34;
-  if (colW < fs * 26) fs = Math.max(11, colW / 26);
+  // רוחב מינימלי בפועל: מלא כ־45em, מצומצם כ־32em (כולל רווחים)
+  const slim = colW < fs * 46;
+  if (slim && colW < fs * 32) fs = Math.max(10, colW / 32);
   list.classList.toggle('slim', slim);
   list.style.setProperty('--fs', fs + 'px');
-  const head = `<div class="pr hd"><span>#</span><span>מלקט</span><span class="n">שורות</span><span class="n">קצב</span><span class="n ch">שעות</span><span class="n cb">חריגה</span><span style="text-align:center">מדרגה</span><span class="pv" style="font-weight:700">בונוס</span></div>`;
-  list.innerHTML = chunks.map(c => `<div class="pcol" style="grid-template-rows:auto repeat(${rowsPer - 1},minmax(${(fs * 1.7).toFixed(0)}px,1fr))">${head}${c.join('')}</div>`).join('');
+  const head = `<div class="pr hd"><span>#</span><span>מלקט</span><span class="n">שורות</span><span class="n">קצב</span><span class="n ch">שעות</span><span class="n cb">חריגה</span><span style="text-align:center">מדרגה</span><span class="pb">לפני קיזוז</span><span class="pv" style="font-weight:700">לתשלום</span></div>`;
+  list.innerHTML = chunks.map(c => `<div class="pcol" style="grid-template-rows:${(fs * 1.9).toFixed(0)}px repeat(${rowsPer - 1},minmax(${(fs * 1.7).toFixed(0)}px,1fr))">${head}${c.join('')}</div>`).join('');
 }
 function renderSettings() {
   $('#sDiv').value = S.div; $('#sGap').value = S.gap; $('#sAllow').value = S.allow; $('#sMin').value = S.minNet; $('#sRel').value = S.relN; $('#sMode').value = S.mode;
@@ -835,12 +853,13 @@ function renderRoster() {
 function render() {
   const rows = compute();
   $('#sampleNote').hidden = !state.sample;
+  $('#btnWaiveAll').setAttribute('aria-pressed', waiveAll());
   renderDays(); renderFigs(rows); renderMap('h'); renderMap('w'); renderUnmatched(); renderTable(); renderPlasma();
 }
 
 /* ---------- export ---------- */
-const HEAD = ['מקום','מלקט','מספר עובד','שעת התחלה','שעת סיום','שורות','פריטים','משקל ק"ג','שורות מזכות','שעות נטו','קצב','מדרגה','בונוס בסיס','דקות הפסקה','דקות חריגה','% קיזוז','קיזוז ₪','לתשלום ₪','ליגה','הערות'];
-const line = r => [r.rank, r.name, r.id, clock(r.first), clock(r.last), r.lines, r.items, r.kg.toFixed(1), r.credited.toFixed(1), r.net.toFixed(2), r.pace.toFixed(1), tierLabel(r), r.base.toFixed(2), Math.round(r.brk), Math.round(r.excess), (r.pct * 100).toFixed(1), r.pen.toFixed(2), r.pay.toFixed(2), {up: 'פלייאוף עליון', down: 'פלייאוף תחתון', rel: 'יורד ליגה'}[r.league] || 'לא דורג', r.notes.join('; ')];
+const HEAD = ['מקום','מלקט','מספר עובד','שעת התחלה','שעת סיום','שורות','פריטים','משקל ק"ג','שורות מזכות','שעות נטו','קצב','מדרגה','בונוס בסיס','דקות הפסקה','דקות חריגה','% קיזוז','קיזוז ₪','לתשלום ₪','קיזוז שבוטל ₪','ליגה','הערות'];
+const line = r => [r.rank, r.name, r.id, clock(r.first), clock(r.last), r.lines, r.items, r.kg.toFixed(1), r.credited.toFixed(1), r.net.toFixed(2), r.pace.toFixed(1), tierLabel(r), r.base.toFixed(2), Math.round(r.brk), Math.round(r.excess), (r.pct * 100).toFixed(1), r.pen.toFixed(2), r.pay.toFixed(2), r.penWaived ? r.penWaived.toFixed(2) : '', {up: 'פלייאוף עליון', down: 'פלייאוף תחתון', rel: 'יורד ליגה'}[r.league] || 'לא דורג', r.notes.join('; ')];
 function csv() {
   const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   return '﻿' + [HEAD, ...state.rows.map(line)].map(r => r.map(q).join(',')).join('\r\n');
@@ -959,8 +978,21 @@ $('#filters').addEventListener('click', e => {
 });
 $('#search').addEventListener('input', e => { state.q = e.target.value; renderTable(); });
 $('#tb').addEventListener('click', e => {
+  const wb = e.target.closest('[data-waive],[data-unwaive]');
+  if (wb) {
+    const k = wb.dataset.waive || wb.dataset.unwaive, add = !!wb.dataset.waive;
+    const r = state.rows.find(x => x.wk === k);
+    setWaive(d => { d.list = d.list.filter(x => x !== k); if (add) d.list.push(k); });
+    render();
+    toast(add ? `הקיזוז של ${r ? r.name : ''} בוטל` : `הקיזוז של ${r ? r.name : ''} הוחזר`, 'בטל', () => { setWaive(d => { d.list = d.list.filter(x => x !== k); if (!add) d.list.push(k); }); render(); });
+    return;
+  }
   const tr = e.target.closest('tr.r'); if (!tr) return;
   const k = tr.dataset.k; state.open.has(k) ? state.open.delete(k) : state.open.add(k); renderTable();
+});
+$('#btnWaiveAll').addEventListener('click', () => {
+  const on = !waiveAll(); setWaive(d => { d.all = on; }); render();
+  toast(on ? 'כל הקיזוזים של היום בוטלו בהחלטת מנהל' : 'הקיזוזים הוחזרו', 'בטל', () => { setWaive(d => { d.all = !on; }); render(); });
 });
 $('#btnReset').addEventListener('click', () => {
   const old = {files: state.files, sample: state.sample, day: state.day};
