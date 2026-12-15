@@ -106,9 +106,11 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
 .pl-head .tot{font-size:clamp(18px,2.2vw,36px);font-weight:300;color:#b9cfe6}
 .pl-head .tot b{color:var(--sky);font-weight:700}
 .pl-ctl{display:flex;gap:8px}
-#plList{flex:1;display:flex;gap:2.5vw;margin-top:1vh;min-height:0}
+#plList{flex:1;display:flex;gap:2.5vw;margin-top:1vh;min-height:0;overflow-y:auto}
+#plList.slim .pr{grid-template-columns:2.2em minmax(5em,1fr) 3.4em 2.8em 4.8em 5em}
+#plList.slim .ch,#plList.slim .cb{display:none}
 .pcol{flex:1 1 0;display:grid;min-height:0;font-size:var(--fs,24px)}
-.pr{display:grid;grid-template-columns:2.6em minmax(0,1fr) 3.6em 3em 3.2em 4.4em 5.6em 5.2em;align-items:center;column-gap:.6em;border-bottom:1px solid rgba(255,255,255,.1);overflow:hidden;white-space:nowrap}
+.pr{display:grid;grid-template-columns:2.6em minmax(6em,1fr) 3.6em 3em 3.2em 4.4em 5.6em 5.2em;align-items:center;column-gap:.6em;border-bottom:1px solid rgba(255,255,255,.1);overflow:hidden;white-space:nowrap}
 .pr>*{overflow:hidden;text-overflow:ellipsis}
 .pr .n{text-align:center;font-variant-numeric:tabular-nums;direction:ltr}
 .pr .nm{font-weight:700}
@@ -769,8 +771,8 @@ function plasmaRow(r, pos) {
     <span class="nm">${esc(r.name)}</span>
     <span class="n">${fmt(r.credited, 0)}${r.extra ? `<span class="wt">+${fmt(r.extra, 0)}</span>` : ''}</span>
     <span class="n">${r.ok ? fmt(r.pace, 0) : '—'}</span>
-    <span class="n">${fmt(r.net, 1)}</span>
-    <span class="n br">${S.plBr && r.excess > 0 && !r.exempt ? '+' + fmt(r.excess, 0) : ''}</span>
+    <span class="n ch">${fmt(r.net, 1)}</span>
+    <span class="n br cb">${S.plBr && r.excess > 0 && !r.exempt ? '+' + fmt(r.excess, 0) : ''}</span>
     <span class="tg ${r.tier ? 'on' : 'off'}">${r.tier ? 'מדרגה ' + r.tier : r.ok ? 'מתחת לסף' : '—'}</span>
     <span class="pv ${r.pay > 0 ? '' : 'z'}">${money(r.pay)}</span></div>`;
 }
@@ -783,30 +785,38 @@ function renderPlasma() {
   $('#plTot').innerHTML = `${win} מתוך ${rows.length} זכאים · סה"כ <b>${money(tot)}</b>${state.avg ? ` · קצב ממוצע <b>${fmt(state.avg, 0)}</b> שורות לשעה` : ''}`;
   const list = $('#plList');
   if (!rows.length) { list.innerHTML = '<div class="pcol" style="--fs:32px">אין נתונים להצגה. טען את קבצי היום.</div>'; return; }
-  // טבלת ליגה: עליון, תחתון, יורדים, ובתוך כל קבוצה לפי הבונוס
+  // טבלת ליגה לפי קצב לשעה: סדר אחד מהמהיר לאיטי, והקבוצות הן חיתוכים באותו סדר
   const items = []; let pos = 0;
   for (const g of ['up', 'down', 'rel', 'nr']) {
     const gr = rows.filter(r => (r.league || 'nr') === g);
     if (!gr.length) continue;
-    if (g === 'rel') gr.sort((a, b) => b.pace - a.pace);
+    gr.sort((a, b) => g === 'nr' ? b.credited - a.credited : b.pace - a.pace || b.pay - a.pay);
     const [t, sub] = LEAGUE[g];
     items.push(`<div class="sec ${g}">${t} <small>${sub.replace('{m}', S.minNet)} · ${gr.length}</small></div>`);
     for (const r of gr) items.push(plasmaRow(r, g === 'nr' ? null : ++pos));
   }
-  const cols = items.length <= 14 ? 1 : items.length <= 50 ? 2 : 3;
-  const per = Math.ceil(items.length / cols);
-  const chunks = [];
-  for (let i = 0, k = 0; k < cols; k++) {
-    let end = Math.min(items.length, i + per);
-    if (end < items.length && items[end - 1].startsWith('<div class="sec')) end--; // כותרת לא נשארת יתומה בתחתית עמודה
-    chunks.push(items.slice(i, end)); i = end;
+  // פריסה: מספר עמודות וגודל גופן לפי רוחב וגובה המסך; השם תמיד מקבל מקום
+  const W = list.clientWidth, H = list.clientHeight, gap = W * 0.025;
+  let cols = items.length <= 14 ? 1 : items.length <= 50 ? 2 : 3, chunks, rowsPer, fs, colW;
+  for (;; cols--) {
+    const per = Math.ceil(items.length / cols);
+    chunks = [];
+    for (let i = 0, k = 0; k < cols; k++) {
+      let end = Math.min(items.length, i + per);
+      if (end < items.length && items[end - 1].startsWith('<div class="sec')) end--; // כותרת לא נשארת יתומה בתחתית עמודה
+      chunks.push(items.slice(i, end)); i = end;
+    }
+    rowsPer = Math.max(...chunks.map(c => c.length)) + 1;
+    fs = Math.max(12, Math.min(H / rowsPer * 0.48, cols === 1 ? 40 : 30));
+    colW = (W - gap * (cols - 1)) / cols;
+    if (cols === 1 || colW >= fs * 26) break;
   }
-  const head = `<div class="pr hd"><span>#</span><span>מלקט</span><span class="n">שורות</span><span class="n">קצב</span><span class="n">שעות</span><span class="n">חריגה</span><span style="text-align:center">מדרגה</span><span class="pv" style="font-weight:700">בונוס</span></div>`;
-  const rowsPer = Math.max(...chunks.map(c => c.length)) + 1;
-  const rh = list.clientHeight / rowsPer;
-  const fs = Math.max(12, Math.min(rh * 0.48, cols === 1 ? 40 : 30));
+  const slim = colW < fs * 34;
+  if (colW < fs * 26) fs = Math.max(11, colW / 26);
+  list.classList.toggle('slim', slim);
   list.style.setProperty('--fs', fs + 'px');
-  list.innerHTML = chunks.map(c => `<div class="pcol" style="grid-template-rows:auto repeat(${rowsPer - 1},minmax(0,1fr))">${head}${c.join('')}</div>`).join('');
+  const head = `<div class="pr hd"><span>#</span><span>מלקט</span><span class="n">שורות</span><span class="n">קצב</span><span class="n ch">שעות</span><span class="n cb">חריגה</span><span style="text-align:center">מדרגה</span><span class="pv" style="font-weight:700">בונוס</span></div>`;
+  list.innerHTML = chunks.map(c => `<div class="pcol" style="grid-template-rows:auto repeat(${rowsPer - 1},minmax(${(fs * 1.7).toFixed(0)}px,1fr))">${head}${c.join('')}</div>`).join('');
 }
 function renderSettings() {
   $('#sDiv').value = S.div; $('#sGap').value = S.gap; $('#sAllow').value = S.allow; $('#sMin').value = S.minNet; $('#sRel').value = S.relN; $('#sMode').value = S.mode;
