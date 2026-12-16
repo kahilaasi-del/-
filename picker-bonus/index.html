@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>בונוס מלקטים יומי</title>
-<meta name="claude:search" content="כלי יומי לחישוב בונוס מלקטים במרכז לוגיסטי: מעלים קובץ היסטוריית סריקות וקובץ משקלים, הכלי מאחד שמות עובדים בעברית, אנגלית ומספר עובד, מחשב שעות נטו, הפסקות, קצב ומדרגות בונוס. כולל טבלת מנהלים, התאמת עובדים, הגדרות מדיניות ותצוגת פלזמה במסך מלא כטבלת ליגה: גביע לאלוף, פלייאוף עליון ותחתון לפי ממוצע הקצב לשעה, ויורדי ליגה. Warehouse picker incentive calculator and leaderboard.">
+<meta name="claude:search" content="כלי יומי לחישוב בונוס מלקטים במרכז לוגיסטי: מעלים קובץ היסטוריית סריקות וקובץ משקלים, הכלי מאחד שמות עובדים בעברית, אנגלית ומספר עובד, מחשב שעות נטו, הפסקות, קצב ומדרגות בונוס. כולל טבלת מנהלים, התאמת עובדים, הגדרות מדיניות ותצוגת פלזמה במסך מלא כטבלת ליגה: גביע לאלוף, פלייאוף עליון ותחתון לפי ממוצע הקצב לשעה, ויורדי ליגה. כל יום נשמר לסיכום חודשי לכל מלקט עם ייצוא לאקסל וגיבוי. Warehouse picker incentive calculator and leaderboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -145,6 +145,23 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
 .lg.up{background:var(--sea);color:var(--sky)}
 .lg.down{border:1px solid var(--line);color:var(--muted)}
 .lg.rel{background:light-dark(#ffe3eb,#4a1a2c);color:var(--pinkink)}
+#loadErr{white-space:pre-line}
+.flist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.flist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere}
+.mfigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:18px;border-top:1px solid var(--line)}
+.mfigs .fig span{color:var(--muted)}
+.mfigs .fig b{font-size:clamp(24px,2.8vw,34px);white-space:nowrap}
+.tcnt{display:flex;flex-wrap:wrap;gap:4px}
+.mfigs .fig.hi b{color:var(--skyink)}
+.mfigs .fig.bad b{color:var(--pinkink)}
+.dchips{display:flex;flex-wrap:wrap;gap:8px}
+.dchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding-inline-end:4px}
+.dchip.cur{border-color:var(--skyink);box-shadow:inset 0 0 0 1px var(--skyink)}
+.dchip button{min-height:40px;border:0;background:none;font-weight:500;font-size:14px;padding:0 10px}
+.dchip button.x{min-width:40px;padding:0;justify-content:center;color:var(--muted)}
+.dchip .note{margin:0}
+table.mini{font-size:14px}table.mini th{position:static;background:none}
+@media(max-width:600px){.stack table.mini thead{display:table-header-group}.stack table.mini tr{display:table-row;padding:0}.stack table.mini td{display:table-cell;padding:4px 6px;white-space:nowrap}.stack table.mini td::before{display:none}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted);font-size:13px}.stack td:empty{display:none}.stack tr.det td{padding:0}.stack tr.det td::before{display:none}.detin{position:static;width:auto}.stack tfoot td:not(.pay){display:none}.stack tfoot td.pay{display:block}}
 @media print{.noprint,#plasma,#toast{display:none!important}.top{background:#fff;color:#000}.fig span,.top .sub{color:#333}.band{padding:8px 0}th{position:static}body{font-size:11px}td,th{padding:3px 4px}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
@@ -159,11 +176,11 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
   <div class="row between">
    <div>
     <h1>בונוס מלקטים יומי</h1>
-    <p class="sub">שני קבצים בכל יום: היסטוריית סריקות ודוח משקלים. הכלי מאחד כל עובד לפי מספר עובד, שם בעברית או שם משתמש באנגלית, ומחשב שעות נטו, הפסקות, קצב, מדרגה ובונוס.</p>
+    <p class="sub">שני קבצים בכל יום: היסטוריית סריקות ודוח משקלים. הכלי מאחד כל עובד לפי מספר עובד, שם בעברית או שם משתמש באנגלית, ומחשב שעות נטו, הפסקות, קצב, מדרגה ובונוס. כל יום שנטען נשמר לסיכום החודשי.</p>
     <span id="sampleNote" class="sample" hidden>מוצגים נתוני דוגמה. טען את הקבצים של היום כדי להחליף אותם.</span>
    </div>
    <div class="row noprint">
-    <label class="btn main">טען קבצים<input id="inAll" type="file" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" multiple></label>
+    <label class="btn main">טען קבצים<input id="inAll" type="file" accept=".xlsx,.xls,.csv,.txt,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/json" multiple></label>
     <button id="btnPlasma" type="button">מסך פלזמה</button>
     <button id="btnReset" type="button">יום חדש</button>
    </div>
@@ -180,18 +197,19 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
 <section class="band noprint" aria-labelledby="hFiles">
  <div class="wrap">
   <h2 id="hFiles">קבצים ועמודות</h2>
-  <p class="muted small" style="margin:.4em 0 0">הכלי מזהה את העמודות לבד. בדוק שהעמודה הנכונה נבחרה לכל שדה (מתחת מוצגת דוגמה מהקובץ) ותקן אם צריך. הבחירה נשמרת לפעם הבאה.</p>
+  <p class="muted small" style="margin:.4em 0 0">אפשר לטעון יום אחד או כמה ימים בבת אחת (כמה קבצים, או קובץ אחד עם כמה ימים). קובץ של יום שכבר נטען מחליף את הקודם, כך ששום דבר לא נספר פעמיים. הכלי מזהה את העמודות לבד. בדוק שהעמודה הנכונה נבחרה לכל שדה (מתחת מוצגת דוגמה מהקובץ) ותקן אם צריך. הבחירה נשמרת לפעם הבאה.</p>
   <div class="files">
    <div class="card drop" id="dropH">
-    <div class="row between"><h3>היסטוריית סריקות</h3><label class="btn">בחר קובץ<input id="inH" type="file" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label></div>
-    <div id="mapH" class="muted small" style="margin-top:8px">גרור לכאן קובץ, או בחר. שורה לכל סריקה: מלקט, שעה, ואם יש גם פריט, כמות ושורות.</div>
+    <div class="row between"><h3>היסטוריית סריקות</h3><label class="btn">בחר קבצים<input id="inH" type="file" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" multiple></label></div>
+    <div id="mapH" class="muted small" style="margin-top:8px"></div>
    </div>
    <div class="card drop" id="dropW">
-    <div class="row between"><h3>דוח משקלים</h3><label class="btn">בחר קובץ<input id="inW" type="file" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label></div>
-    <div id="mapW" class="muted small" style="margin-top:8px">גרור לכאן קובץ, או בחר. נדרש: מלקט ומשקל בק"ג.</div>
+    <div class="row between"><h3>דוח משקלים</h3><label class="btn">בחר קבצים<input id="inW" type="file" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" multiple></label></div>
+    <div id="mapW" class="muted small" style="margin-top:8px"></div>
    </div>
   </div>
   <div id="loadErr" class="alert" hidden></div>
+  <div id="fileNote" class="alert" hidden></div>
   <div id="unmatched"></div>
  </div>
 </section>
@@ -225,6 +243,27 @@ textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:120px;border
   <div class="scroll"><table id="tbl" class="stack"><thead><tr>
    <th>#</th><th>מלקט</th><th>שעות פעילות</th><th>שורות</th><th>פריטים</th><th>משקל ק"ג</th><th>שורות מזכות</th><th>שעות נטו</th><th>קצב לשעה</th><th>מדרגה</th><th>לפני קיזוז</th><th>הפסקות (דק')</th><th>חריגה (דק')</th><th>קיזוז</th><th>לתשלום</th>
   </tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="hMonth">
+ <div class="wrap">
+  <div class="row between">
+   <h2 id="hMonth">סיכום חודשי</h2>
+   <div class="row noprint">
+    <label for="selMonth" class="small muted">חודש</label>
+    <select id="selMonth"></select>
+   </div>
+  </div>
+  <p class="muted small" style="margin:.5em 0 0;max-width:80ch">כל יום שנטען נשמר כאן אוטומטית, בדפדפן של המחשב הזה. הסכומים מחושבים מחדש לפי הכללים הנוכחיים וביטולי הקיזוז של כל יום. לחיצה על מלקט מציגה את הפירוט היומי שלו.</p>
+  <div class="row noprint" style="margin-top:14px">
+   <button id="btnMCopy" type="button">העתק סיכום לאקסל</button>
+   <button id="btnMCopyD" type="button">העתק פירוט יומי</button>
+   <button id="btnMCsv" type="button">הורד CSV</button>
+   <button id="btnBackup" type="button">שמור גיבוי</button>
+   <label class="btn">שחזר מגיבוי<input id="inBackup" type="file" accept=".json,application/json"></label>
+  </div>
+  <div id="monthBody"></div>
  </div>
 </section>
 
@@ -305,7 +344,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
 };
 const fmt = (n, d = 1) => (Number(n) || 0).toLocaleString('he-IL', {minimumFractionDigits: d, maximumFractionDigits: d});
 const rng = (a, b) => `<span class="ltr">${clock(a)}–${clock(b)}</span>`;
@@ -366,15 +405,19 @@ const SEED = [
 let S = Object.assign(structuredClone(DEF), store.get('pb.settings', {}));
 let roster = store.get('pb.roster2', null) || structuredClone(SEED);
 const maps = store.get('pb.maps', {});
-const state = {files: {h: null, w: null}, day: null, days: [], filter: 'all', q: '', open: new Set(), sample: false, rows: [], unmatched: []};
+const state = {files: {h: [], w: []}, day: null, days: [], loaded: new Set(), filter: 'all', q: '', open: new Set(), sample: false, rows: [], unmatched: [], month: null, mOpen: new Set(), skip: new Set()};
 const saveS = () => store.set('pb.settings', S);
 const saveR = () => store.set('pb.roster2', roster);
+// ארכיון: כל יום שנטען נשמר בדפדפן (נתוני מדידה בלבד, בלי הקבצים), ומשמש לסיכום החודשי
+let arch = store.get('pb.arch', {});
+let archWarned = false;
+const saveA = () => { if (!store.set('pb.arch', arch) && !archWarned) { archWarned = true; toast('הדפדפן לא מאפשר לשמור את הימים. הסיכום החודשי יכלול רק את מה שנטען עכשיו. שמור גיבוי.'); } };
 // ביטול קיזוז בהחלטת מנהל: נשמר לכל יום בנפרד, כדי שלא יעבור אוטומטית ליום הבא
 const waiveKey = r => String(r.id || normName(r.name));
 const dayK = () => String(state.day ?? 'none');
 const W8 = () => store.get('pb.waive', {});
-const waives = () => (W8()[dayK()] || {}).list || [];
-const waiveAll = () => !!(W8()[dayK()] || {}).all;
+const waives = (d = state.day) => (W8()[String(d ?? 'none')] || {}).list || [];
+const waiveAll = (d = state.day) => !!(W8()[String(d ?? 'none')] || {}).all;
 function setWaive(fn) { const w = W8(); const d = w[dayK()] || {list: [], all: false}; fn(d); w[dayK()] = d; store.set('pb.waive', w); }
 
 /* ---------- toast ---------- */
@@ -433,6 +476,9 @@ function parseTime(v, dateV) {
   if (day == null && dateV !== undefined) day = parseDay(dateV);
   return {tod, day};
 }
+const nameDay = f => { const m = String(f || '').match(/(?:^|\D)(\d{1,2})[._\- ](\d{1,2})[._\- ](\d{2}|\d{4})(?!\d)/); return m ? parseDay(`${m[1]}/${m[2]}/${m[3]}`) : null; };
+const monthOf = d => { const t = new Date(EPOCH + d * 864e5); return t.getUTCFullYear() * 100 + t.getUTCMonth() + 1; };
+const monthLabel = m => new Date(Date.UTC(Math.floor(m / 100), m % 100 - 1, 15)).toLocaleDateString('he-IL', {month: 'long', year: 'numeric', timeZone: 'UTC'});
 const dayLabel = d => { const t = new Date(EPOCH + d * 864e5); return `${String(t.getUTCDate()).padStart(2, '0')}/${String(t.getUTCMonth() + 1).padStart(2, '0')}/${t.getUTCFullYear()}`; };
 
 /* ---------- names ---------- */
@@ -588,34 +634,97 @@ async function readFile(file) {
   if (!best) throw new Error(`לא נמצאה שורת כותרות בקובץ "${file.name}".` + (preview ? ` השורה הראשונה בקובץ: "${preview.slice(0, 140)}"` : ''));
   return best;
 }
+// ימים שבקובץ: לפי שעת/תאריך כל שורה בהיסטוריה, ולפי שורות המשקל בדוח המשקלים
+function fileDays(t) {
+  const s = new Set();
+  if (t.role === 'w') { for (const x of weightRows(t)) if (x.day != null) s.add(x.day); return s; }
+  const mp = t.map;
+  for (const row of t.rows) {
+    const dv = mp.date >= 0 ? cell(row, mp.date) : undefined;
+    const tt = parseTime(cell(row, mp.time), dv);
+    const d = tt && tt.day != null ? tt.day : (dv !== undefined ? parseDay(dv) : null);
+    if (d != null) s.add(d);
+  }
+  return s;
+}
+function prepFile(t) {
+  if (t.role === 'w') { // ברירת מחדל לשורות בלי תאריך: התאריך היחיד שבקובץ, או התאריך שבשם הקובץ
+    const ds = new Set(t.map.date >= 0 ? t.rows.map(r => parseDay(cell(r, t.map.date))).filter(d => d != null) : []);
+    t.fday = ds.size === 1 ? [...ds][0] : nameDay(t.fname);
+  }
+  t.days = fileDays(t);
+}
 function setFile(role, t, fname) {
   const sig = role + ':' + t.headers.join('|');
   const auto = fixTime(t, autoMap(t.headers, role));
   const saved = maps[sig];
   t.map = saved ? Object.assign(auto, saved) : auto;
   t.sig = sig; t.fname = fname; t.role = role;
-  state.files[role] = t;
+  prepFile(t);
+  // קובץ חדש מחליף קובץ קודם מאותו סוג עם אותו שם או עם ימים חופפים, כדי שלא ייספר פעמיים
+  const list = state.files[role];
+  const rep = list.filter(o => o.fname === fname || (t.days.size ? [...t.days].some(d => o.days.has(d)) : !o.days.size));
+  state.files[role] = list.filter(o => !rep.includes(o)).concat(t);
+  return rep;
 }
-async function loadFiles(list, forced) {
+async function loadFiles(list, forced, strict) {
   const files = [...(list || [])];
   if (!files.length) return;
-  if (state.sample) { state.files = {h: null, w: null}; state.sample = false; state.day = null; }
+  if (state.sample) { state.files = {h: [], w: []}; state.sample = false; state.day = null; }
+  const errs = [];
+  let first = null;
   for (const f of files) {
+    if (/\.json$/i.test(f.name)) { await importBackup(f); continue; }
     try {
       const t = await readFile(f);
-      const role = forced && files.length === 1 ? forced : guessRole(t, f.name);
-      setFile(role, t, f.name);
-      toast(`"${f.name}" נטען כ${role === 'h' ? 'היסטוריית סריקות' : 'דוח משקלים'} (${t.rows.length.toLocaleString('he-IL')} שורות)`);
-    } catch (e) { console.error(e); const m = (e && e.message) || `שגיאה בקריאת "${f.name}"`; toast(m); const box = $('#loadErr'); box.hidden = false; box.textContent = `לא הצלחתי לטעון את "${f.name}": ${m}`; }
+      const role = forced && (strict || files.length === 1) ? forced : guessRole(t, f.name);
+      const rep = setFile(role, t, f.name);
+      const dd = [...t.days].sort((a, b) => a - b);
+      if (dd.length && (first == null || dd[dd.length - 1] > first)) first = dd[dd.length - 1];
+      toast(`"${f.name}" נטען כ${role === 'h' ? 'היסטוריית סריקות' : 'דוח משקלים'} (${t.rows.length.toLocaleString('he-IL')} שורות${dd.length ? ', ' + (dd.length === 1 ? dayLabel(dd[0]) : dd.length + ' ימים') : ''})${rep.length ? '. החליף את ' + rep.map(o => '"' + o.fname + '"').join(', ') : ''}`);
+    } catch (e) { console.error(e); const m = (e && e.message) || `שגיאה בקריאת "${f.name}"`; toast(m); errs.push(`לא הצלחתי לטעון את "${f.name}": ${m}`); }
   }
-  state.day = null;
-  if (state.files.h || state.files.w) $('#loadErr').hidden = !$('#loadErr').textContent || $('#loadErr').hidden;
+  const box = $('#loadErr'); box.hidden = !errs.length; box.textContent = errs.join('\n');
+  if (first != null) { state.day = first; state.skip.clear(); }
   render();
 }
 
 /* ---------- calculation ---------- */
 const cell = (row, i) => (i == null || i < 0) ? '' : row[i];
-function compute() {
+// שורות דוח המשקלים. דוח מקובץ (שורת מלקט עם סיכום ומתחתיה שורת תאריך בלי שם) מפורק לפי תאריך
+function weightRows(W) {
+  const mp = W.map, out = [];
+  let cur = null, group = null, mode = null, pend = [];
+  for (const row of W.rows) {
+    const name = cell(row, mp.name), id = cell(row, mp.id);
+    const named = String(name ?? '').trim() !== '' || String(id ?? '').trim() !== '';
+    const d = mp.date >= 0 ? parseDay(cell(row, mp.date)) : null;
+    const kg = parseNum(cell(row, mp.weight));
+    if (!named) {
+      if (d == null) continue; // שורת סה"כ כללית
+      if (mode == null) mode = cur ? 'sub' : 'group';
+      if (mode === 'group') { group = d; continue; }
+      if (cur) cur.subs.push({kg, day: d});
+      continue;
+    }
+    cur = {name, id, kg, day: d ?? group, subs: []};
+    out.push(cur);
+  }
+  const res = [];
+  for (const p of out) {
+    const sum = p.subs.reduce((s, x) => s + x.kg, 0);
+    if (p.subs.length && Math.abs(sum - p.kg) <= Math.max(0.5, p.kg * 0.01)) { for (const x of p.subs) if (x.kg > 0) res.push({name: p.name, id: p.id, kg: x.kg, day: x.day}); }
+    else {
+      if (p.subs.length) pend.push(p); // שורת תאריך שהיא סיכום של קבוצה: התאריך שלה חל על השורות שלפניה
+      if (p.kg > 0) res.push({name: p.name, id: p.id, kg: p.kg, day: p.day, ref: p});
+    }
+  }
+  if (pend.length) { let last = null; for (let i = out.length - 1; i >= 0; i--) { const p = out[i]; if (p.subs.length) last = p.subs[0].day; if (p.day == null && last != null) p.day = last; } for (const x of res) if (x.ref && x.day == null) x.day = x.ref.day; }
+  for (const x of res) { if (x.day == null) x.day = W.fday ?? null; delete x.ref; }
+  return res;
+}
+// איסוף כל הקבצים שנטענו לרשומה אחת לכל מלקט
+function gather() {
   const ix = buildIndex();
   const recs = new Map();
   const get = (name, id, src) => {
@@ -627,8 +736,7 @@ function compute() {
     r.src.add(src);
     return r;
   };
-  const H = state.files.h, W = state.files.w;
-  if (H) {
+  for (const H of state.files.h) {
     const mp = H.map;
     for (const row of H.rows) {
       const name = cell(row, mp.name), id = cell(row, mp.id);
@@ -644,64 +752,63 @@ function compute() {
       });
     }
   }
-  if (W) {
-    const mp = W.map;
-    for (const row of W.rows) {
-      const name = cell(row, mp.name), id = cell(row, mp.id);
-      if (String(name).trim() === '' && String(id).trim() === '') continue;
-      const kg = parseNum(cell(row, mp.weight));
-      if (!(kg > 0)) continue;
-      get(name, id, 'w').w.push({kg, day: mp.date >= 0 ? parseDay(cell(row, mp.date)) : null});
-    }
-  }
+  let noDayW = false;
+  for (const W of state.files.w) for (const x of weightRows(W)) { get(x.name, x.id, 'w').w.push({kg: x.kg, day: x.day}); if (x.day == null) noDayW = true; }
   // משמרות: סריקות עם תאריך מחולקות למשמרות לפי פער של 8 שעות, כך שמשמרת לילה נשארת שלמה
-  const days = new Set();
+  const hDays = new Set(), wDays = new Set();
   for (const r of recs.values()) {
     const ab = r.h.filter(x => x.tod != null && x.day != null).sort((a, b) => (a.day * 1440 + a.tod) - (b.day * 1440 + b.tod));
     let sd = null, prev = null;
     for (const x of ab) { const a = x.day * 1440 + x.tod; if (prev == null || a - prev > 480) sd = x.day; x.sday = sd; x.abs = a; prev = a; }
     for (const x of r.h) if (x.sday === undefined) x.sday = x.day;
-    for (const x of r.h) if (x.sday != null) days.add(x.sday);
-    for (const x of r.w) if (x.day != null) days.add(x.day);
+    for (const x of r.h) if (x.sday != null) hDays.add(x.sday);
+    for (const x of r.w) if (x.day != null) wDays.add(x.day);
   }
-  state.days = [...days].sort((a, b) => a - b);
-  if (state.day == null || !days.has(state.day)) state.day = state.days.length ? state.days[state.days.length - 1] : null;
-  const inDay = d => state.day == null || d == null || d === state.day;
-
+  const days = [...new Set([...hDays, ...wDays])].sort((a, b) => a - b);
+  return {ix, recs, hDays, wDays, days, noDayW};
+}
+// מדידה של מלקט ביום אחד: לא תלויה בכללי הבונוס, ולכן אפשר לשמור אותה ולחשב מחדש בכל שינוי כללים
+function measure(r, day) {
+  const inDay = d => day == null || d == null || d === day;
+  const h = r.h.filter(x => inDay(x.sday)), w = r.w.filter(x => inDay(x.day));
+  if (!h.length && !w.length) return null;
+  let ts;
+  const timed = h.filter(x => x.tod != null);
+  if (timed.length && timed.every(x => x.abs != null)) ts = timed.map(x => x.abs).sort((a, b) => a - b);
+  else {
+    ts = timed.map(x => x.tod).sort((a, b) => a - b);
+    if (ts.length > 1) { // בלי תאריך: אם הפער הגדול ביותר הוא באמצע היום, המשמרת חוצה חצות
+      let gi = 0, gm = ts[0] + 1440 - ts[ts.length - 1];
+      for (let i = 1; i < ts.length; i++) if (ts[i] - ts[i - 1] > gm) { gm = ts[i] - ts[i - 1]; gi = i; }
+      if (gi > 0) ts = [...ts.slice(gi), ...ts.slice(0, gi).map(x => x + 1440)];
+    }
+  }
+  const gaps = [];
+  for (let i = 1; i < ts.length; i++) { const g = ts[i] - ts[i - 1]; if (g >= 3) gaps.push([Math.round(ts[i - 1] * 100) / 100, Math.round(g * 100) / 100]); }
+  return {key: r.key, entry: r.entry, name: r.name, id: r.id, labels: [...r.labels], src: [...new Set([...(h.length ? ['h'] : []), ...(w.length ? ['w'] : [])])],
+    scans: h.length, tsN: ts.length, first: ts[0], last: ts[ts.length - 1], gaps,
+    lines: h.reduce((s, x) => s + Math.max(0, x.lines), 0), items: new Set(h.map(x => x.item).filter(Boolean)).size,
+    qty: h.reduce((s, x) => s + x.qty, 0), kg: w.reduce((s, x) => s + x.kg, 0), hasW: w.length > 0};
+}
+const liveMeasures = (g, day) => [...g.recs.values()].map(r => measure(r, day)).filter(Boolean);
+// חישוב הבונוס לפי הכללים הנוכחיים וביטולי הקיזוז של אותו יום
+function score(list, day) {
   const div = Number(S.div) || 10, thr = Number(S.gap) || 15, allow = Number(S.allow) || 0;
   const P = S.pen[S.mode] || DEF.pen.soft;
   const tiers = [...S.tiers].filter(t => t.min > 0).sort((a, b) => b.min - a.min);
-  const out = [];
-  for (const r of recs.values()) {
-    const h = r.h.filter(x => inDay(x.sday)), w = r.w.filter(x => inDay(x.day));
-    if (!h.length && !w.length) continue;
+  const wl = waives(day), wa = waiveAll(day);
+  const out = list.map(m => {
     const notes = [];
-    // זמנים
-    let ts;
-    const timed = h.filter(x => x.tod != null);
-    if (timed.length && timed.every(x => x.abs != null)) ts = timed.map(x => x.abs).sort((a, b) => a - b);
-    else {
-      ts = timed.map(x => x.tod).sort((a, b) => a - b);
-      if (ts.length > 1) { // בלי תאריך: אם הפער הגדול ביותר הוא באמצע היום, המשמרת חוצה חצות
-        let gi = 0, gm = ts[0] + 1440 - ts[ts.length - 1];
-        for (let i = 1; i < ts.length; i++) if (ts[i] - ts[i - 1] > gm) { gm = ts[i] - ts[i - 1]; gi = i; }
-        if (gi > 0) ts = [...ts.slice(gi), ...ts.slice(0, gi).map(x => x + 1440)];
-      }
-    }
-    let span = 0, brk = 0; const breaks = [];
-    for (let i = 1; i < ts.length; i++) { const g = ts[i] - ts[i - 1]; if (g >= thr) { brk += g; breaks.push([ts[i - 1], ts[i], g]); } }
-    if (ts.length >= 2) span = ts[ts.length - 1] - ts[0];
+    const breaks = m.gaps.filter(g => g[1] >= thr).map(g => [g[0], g[0] + g[1], g[1]]);
+    const brk = breaks.reduce((s, b) => s + b[2], 0);
+    const span = m.tsN >= 2 ? m.last - m.first : 0;
     const net = Math.max(0, span - brk) / 60;
-    const lines = h.reduce((s, x) => s + Math.max(0, x.lines), 0);
-    const items = new Set(h.map(x => x.item).filter(Boolean)).size;
-    const qty = h.reduce((s, x) => s + x.qty, 0);
-    const kg = w.reduce((s, x) => s + x.kg, 0);
-    const wLines = kg / div;
-    const credited = Math.max(lines, wLines);
-    const extra = wLines > lines + 0.05 ? wLines - lines : 0;
+    const wLines = m.kg / div;
+    const credited = Math.max(m.lines, wLines);
+    const extra = wLines > m.lines + 0.05 ? wLines - m.lines : 0;
     let pace = 0, ok = true;
-    if (!h.length) { ok = false; notes.push('מופיע רק בדוח המשקלים, אין סריקות: לא חושב בונוס'); }
-    else if (ts.length < 2) { ok = false; notes.push('פחות משתי סריקות עם שעה: אי אפשר לחשב שעות נטו'); }
+    if (!m.scans) { ok = false; notes.push('מופיע רק בדוח המשקלים, אין סריקות: לא חושב בונוס'); }
+    else if (m.tsN < 2) { ok = false; notes.push('פחות משתי סריקות עם שעה: אי אפשר לחשב שעות נטו'); }
     else if (net < Math.max(0.1, Number(S.minNet) || 0)) { ok = false; notes.push(`פחות מ־${S.minNet} שעות עבודה נטו: לא חושב בונוס`); }
     if (ok) pace = credited / net;
     const tier = ok ? tiers.find(t => pace >= t.min) : null;
@@ -709,31 +816,71 @@ function compute() {
     const rate = tier ? Number(tier.rate) || 0 : 0;
     const base = credited * rate;
     const excess = Math.max(0, brk - allow);
-    const exempt = !!(r.entry && r.entry.exempt);
-    const wk = waiveKey(r), waived = !exempt && excess > 0 && (waiveAll() || waives().includes(wk));
+    const exempt = !!(m.entry && m.entry.exempt);
+    const wk = waiveKey(m), waived = !exempt && excess > 0 && (wa || wl.includes(wk));
     const pct0 = (excess > 0 && !exempt) ? Math.min(P.cap, excess * P.per) / 100 : 0;
     const pct = waived ? 0 : pct0;
     const pen = base * pct, penWaived = waived ? base * pct0 : 0;
     if (waived) notes.push(`קיזוז של ${money(penWaived)} בוטל בהחלטת מנהל`);
     const pay = Math.round((base - pen) * 100) / 100;
-    if (!r.entry) notes.push('לא משויך לרשימת העובדים');
+    if (!m.entry) notes.push('לא משויך לרשימת העובדים');
     if (exempt && excess > 0) notes.push('פטור מקיזוז הפסקות');
-    if (r.labels.size > 1) notes.push('אוחד מ־' + r.labels.size + ' כתיבים');
-    out.push({key: r.key, entry: r.entry, name: r.name, id: r.id, labels: [...r.labels], src: [...r.src], first: ts[0], last: ts[ts.length - 1], scans: h.length,
-      lines, items, qty, kg, credited, extra, net, pace, ok, tier: rank, rate, base, brk, breaks, excess, exempt, pct, pen, pay, notes, wk, waived, penWaived});
-  }
+    if (m.labels.length > 1) notes.push('אוחד מ־' + m.labels.length + ' כתיבים');
+    return Object.assign({}, m, {credited, extra, net, pace, ok, tier: rank, rate, base, brk, breaks, excess, exempt, pct, pen, pay, notes, wk, waived, penWaived});
+  });
   out.sort((a, b) => b.pay - a.pay || b.base - a.base || b.pace - a.pace || a.name.localeCompare(b.name, 'he'));
   out.forEach((r, i) => r.rank = i + 1);
   // ליגה: ממוצע הקצב לשעה של מי שדורג; מעליו פלייאוף עליון, מתחתיו תחתון, והאחרונים יורדים ליגה
   const ranked = out.filter(r => r.ok);
-  state.avg = ranked.length ? ranked.reduce((s, r) => s + r.pace, 0) / ranked.length : 0;
-  for (const r of out) r.league = r.ok ? (r.pace >= state.avg ? 'up' : 'down') : null;
+  out.avg = ranked.length ? ranked.reduce((s, r) => s + r.pace, 0) / ranked.length : 0;
+  for (const r of out) r.league = r.ok ? (r.pace >= out.avg ? 'up' : 'down') : null;
   const downs = ranked.filter(r => r.league === 'down').sort((a, b) => a.pace - b.pace);
   downs.slice(0, Math.max(0, Number(S.relN) || 0)).forEach(r => r.league = 'rel');
-  state.rows = out;
-  state.unmatched = out.filter(r => !r.entry);
-  state.amb = ix.amb;
+  const champ = [...ranked].sort((a, b) => b.pace - a.pace || b.pay - a.pay)[0];
+  if (champ) champ.champ = true;
   return out;
+}
+
+/* ---------- archive ---------- */
+const pack = m => ({n: m.name, i: String(m.id || ''), lb: m.labels, s: m.scans, t: m.tsN, F: m.first, T: m.last, G: m.gaps, L: m.lines, I: m.items, Q: m.qty, K: Math.round(m.kg * 1000) / 1000, wt: m.hasW ? 1 : 0});
+const pkey = p => String(p.i || normName(p.n));
+// שמירת הימים שבקבצים. יום שנטען רק עם אחד הקבצים שומר את החלק השני ממה שנשמר קודם
+function archiveLoaded(g) {
+  if (state.sample) return;
+  let changed = false;
+  for (const day of g.days) {
+    if (state.skip.has(day)) continue;
+    const hasH = g.hDays.has(day), hasW = g.wDays.has(day);
+    const fresh = liveMeasures(g, day).map(pack);
+    const old = arch[day] || {rows: [], hf: [], wf: []};
+    const by = new Map();
+    const row = p => { const k = pkey(p); let x = by.get(k); if (!x) { x = {n: p.n, i: p.i, lb: [], s: 0, t: 0, F: null, T: null, G: [], L: 0, I: 0, Q: 0, K: 0, wt: 0}; by.set(k, x); } if (!x.i && p.i) x.i = p.i; for (const l of p.lb || []) if (!x.lb.includes(l)) x.lb.push(l); return x; };
+    for (const p of (hasH ? fresh : old.rows)) if (p.s > 0) Object.assign(row(p), {s: p.s, t: p.t, F: p.F, T: p.T, G: p.G, L: p.L, I: p.I, Q: p.Q});
+    for (const p of (hasW ? fresh : old.rows)) if (p.wt) Object.assign(row(p), {K: p.K, wt: 1});
+    const names = role => state.files[role].filter(f => f.days.has(day)).map(f => f.fname);
+    const rec = {rows: [...by.values()], hf: hasH ? names('h') : old.hf || [], wf: hasW ? names('w') : old.wf || []};
+    if (JSON.stringify(rec) !== JSON.stringify({rows: old.rows, hf: old.hf, wf: old.wf})) { rec.at = Date.now(); arch[day] = rec; changed = true; }
+  }
+  if (changed) saveA();
+}
+// יום מהארכיון בלי הקבצים: כל שורה מותאמת מחדש לרשימת העובדים הנוכחית
+function archMeasures(day, ix) {
+  const a = arch[day]; if (!a) return [];
+  const by = new Map();
+  for (const p of a.rows) {
+    let mt = matchPicker(p.n, p.i, ix);
+    if (!mt.entry) for (const l of p.lb || []) { const x = matchPicker(l, p.i, ix); if (x.entry) { mt = x; break; } }
+    const m = {key: mt.key, entry: mt.entry, name: mt.entry ? mt.entry.name : p.n, id: mt.id || p.i, labels: [...(p.lb && p.lb.length ? p.lb : [p.n])],
+      src: [...(p.s ? ['h'] : []), ...(p.wt ? ['w'] : [])], scans: p.s || 0, tsN: p.t || 0, first: p.F, last: p.T, gaps: p.G || [], lines: p.L || 0, items: p.I || 0, qty: p.Q || 0, kg: p.K || 0, hasW: !!p.wt};
+    const o = by.get(m.key);
+    if (!o) { by.set(m.key, m); continue; }
+    if (m.scans && o.scans) { o.first = Math.min(o.first, m.first); o.last = Math.max(o.last, m.last); o.gaps = o.gaps.concat(m.gaps); o.tsN += m.tsN; o.scans += m.scans; o.lines += m.lines; o.items += m.items; o.qty += m.qty; }
+    else if (m.scans) Object.assign(o, {first: m.first, last: m.last, gaps: m.gaps, tsN: m.tsN, scans: m.scans, lines: m.lines, items: m.items, qty: m.qty});
+    o.kg += m.kg; o.hasW = o.hasW || m.hasW;
+    for (const l of m.labels) if (!o.labels.includes(l)) o.labels.push(l);
+    o.src = [...new Set([...o.src, ...m.src])];
+  }
+  return [...by.values()];
 }
 
 /* ---------- render ---------- */
@@ -755,23 +902,34 @@ function renderDays() {
   const sel = $('#selDay');
   if (!state.days.length) { sel.innerHTML = '<option>אין תאריך בקבצים</option>'; sel.disabled = true; $('#dayInfo').textContent = ''; return; }
   sel.disabled = state.days.length < 2;
-  sel.innerHTML = state.days.map(d => `<option value="${d}" ${d === state.day ? 'selected' : ''}>${dayLabel(d)}</option>`).join('');
-  $('#dayInfo').textContent = state.days.length > 1 ? `בקבצים יש ${state.days.length} ימים. מוצג יום אחד.` : '';
+  const byM = new Map();
+  for (const d of [...state.days].reverse()) { const m = monthOf(d); if (!byM.has(m)) byM.set(m, []); byM.get(m).push(d); }
+  sel.innerHTML = [...byM].map(([m, ds]) => `<optgroup label="${esc(monthLabel(m))}">${ds.map(d => `<option value="${d}" ${d === state.day ? 'selected' : ''}>${dayLabel(d)}${state.loaded.has(d) ? '' : ' · שמור'}</option>`).join('')}</optgroup>`).join('');
+  const fromArch = state.day != null && !state.loaded.has(state.day) && !state.sample;
+  $('#dayInfo').textContent = fromArch ? 'מוצג יום שמור (בלי הקבצים). אפשר לבטל קיזוזים ולהציג בפלזמה.' : state.days.length > 1 ? `${state.days.length} ימים זמינים. מוצג יום אחד.` : '';
 }
+const MAPTXT = {h: 'גרור לכאן קובץ, או בחר. שורה לכל סריקה: מלקט, שעה, ואם יש גם פריט, כמות ושורות. אפשר כמה ימים בבת אחת.', w: 'גרור לכאן קובץ, או בחר. נדרש: מלקט ומשקל בק"ג. אפשר כמה ימים בבת אחת.'};
 function renderMap(role) {
-  const t = state.files[role], box = $(role === 'h' ? '#mapH' : '#mapW');
-  if (!t) return;
-  const sample = i => { if (i < 0) return ''; const v = t.rows.slice(0, 40).map(r => r[i]).filter(x => x !== '' && x != null).slice(0, 3); return v.map(x => typeof x !== 'number' ? String(x) : x > 0 && x < 1 ? clock(x * 1440) : x >= 20000 && x < 80000 ? dayLabel(Math.floor(x)) + (x % 1 ? ' ' + clock((x % 1) * 1440) : '') : String(x)).join(' · '); };
+  const fl = state.files[role], box = $(role === 'h' ? '#mapH' : '#mapW');
+  if (!fl.length) { box.textContent = MAPTXT[role]; return; }
+  const sample = (t, i) => { if (i < 0) return ''; const v = t.rows.slice(0, 40).map(r => r[i]).filter(x => x !== '' && x != null).slice(0, 3); return v.map(x => typeof x !== 'number' ? String(x) : x > 0 && x < 1 ? clock(x * 1440) : x >= 20000 && x < 80000 ? dayLabel(Math.floor(x)) + (x % 1 ? ' ' + clock((x % 1) * 1440) : '') : String(x)).join(' · '); };
   const req = role === 'h' ? ['time'] : ['weight'];
-  const miss = [];
-  if (t.map.name < 0 && t.map.id < 0) miss.push('שם מלקט או מספר עובד');
-  for (const f of req) if (t.map[f] < 0) miss.push(FIELDS[role].find(x => x[0] === f)[1]);
   const hint = {lines: 'ללא: כל שורה בקובץ = שורת ליקוט אחת', item: 'ללא', qty: 'ללא', id: 'ללא', name: 'ללא', date: 'ללא', time: 'ללא', weight: 'ללא'};
-  box.innerHTML = `<div class="row between"><b style="color:var(--ink)">${esc(t.fname || '')}</b><span class="pill" style="background:var(--bg);color:var(--skyink)">${state.sample ? 'דוגמה · ' : ''}${t.rows.length.toLocaleString('he-IL')} שורות${t.sheet ? ' · גיליון ' + esc(t.sheet) : ''}</span></div>
+  const dtxt = t => { const d = [...t.days].sort((a, b) => a - b); return !d.length ? 'בלי תאריך' : d.length === 1 ? dayLabel(d[0]) : `${d.length} ימים · ${dayLabel(d[0])}–${dayLabel(d[d.length - 1])}`; };
+  const list = `<ul class="flist">${fl.map((t, i) => `<li><span><b>${esc(t.fname || '')}</b> <span class="muted">${state.sample ? 'דוגמה · ' : ''}${t.rows.length.toLocaleString('he-IL')} שורות · <span class="ltr">${esc(dtxt(t))}</span></span></span>${state.sample ? '' : `<button type="button" class="wv" data-rmfile="${role}:${i}" aria-label="הסר את ${esc(t.fname)}">הסר</button>`}</li>`).join('')}</ul>`;
+  // הגדרת עמודות: פעם אחת לכל מבנה קובץ (בדרך כלל כל הימים באותו מבנה)
+  const seen = new Set(), maps2 = [];
+  fl.forEach((t, i) => { if (!seen.has(t.sig)) { seen.add(t.sig); maps2.push([t, i]); } });
+  box.innerHTML = list + maps2.map(([t, fi]) => {
+    const miss = [];
+    if (t.map.name < 0 && t.map.id < 0) miss.push('שם מלקט או מספר עובד');
+    for (const f of req) if (t.map[f] < 0) miss.push(FIELDS[role].find(x => x[0] === f)[1]);
+    return `${maps2.length > 1 ? `<div class="small muted" style="margin-top:10px">עמודות עבור "${esc(t.fname)}"${t.sheet ? ' · גיליון ' + esc(t.sheet) : ''}</div>` : ''}
     ${miss.length ? `<div class="alert" style="margin-top:10px">חסר: ${esc(miss.join(', '))}. בחר את העמודה המתאימה.</div>` : ''}
-    <div class="map">${FIELDS[role].map(([f, lab]) => `<label for="m-${role}-${f}">${lab}</label>
-      <select id="m-${role}-${f}" data-role="${role}" data-f="${f}"><option value="-1">— ${hint[f]} —</option>${t.headers.map((h, i) => `<option value="${i}" ${t.map[f] === i ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
-      ${t.map[f] >= 0 ? `<div class="ex">${esc(sample(t.map[f]))}</div>` : ''}`).join('')}</div>`;
+    <div class="map">${FIELDS[role].map(([f, lab]) => `<label for="m-${role}-${fi}-${f}">${lab}</label>
+      <select id="m-${role}-${fi}-${f}" data-role="${role}" data-fi="${fi}" data-f="${f}"><option value="-1">— ${hint[f]} —</option>${t.headers.map((h, i) => `<option value="${i}" ${t.map[f] === i ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
+      ${t.map[f] >= 0 ? `<div class="ex">${esc(sample(t, t.map[f]))}</div>` : ''}`).join('')}</div>`;
+  }).join('');
 }
 function renderUnmatched() {
   const u = state.unmatched, box = $('#unmatched');
@@ -913,10 +1071,132 @@ function renderRoster() {
     <td><button type="button" data-del="${i}" aria-label="מחק עובד" style="min-height:38px">מחק</button></td></tr>`).join('');
 }
 function render() {
-  const rows = compute();
+  const g = gather();
+  state.loaded = new Set(g.days);
+  archiveLoaded(g);
+  const all = new Set([...g.days, ...Object.keys(arch).map(Number)]);
+  state.days = [...all].sort((a, b) => a - b);
+  if (state.day == null || !all.has(state.day)) state.day = g.days.length ? g.days[g.days.length - 1] : state.days.length ? state.days[state.days.length - 1] : null;
+  // יום שמור מוצג מהשמירה, שכבר משלבת את מה שנטען עכשיו עם מה שנשמר קודם (למשל רק קובץ משקלים מתוקן)
+  const fromArch = !state.sample && state.day != null && arch[state.day] && !state.skip.has(state.day);
+  const rows = score(fromArch ? archMeasures(state.day, g.ix) : liveMeasures(g, state.day), state.day);
+  state.rows = rows; state.avg = rows.avg; state.unmatched = rows.filter(r => !r.entry); state.amb = g.ix.amb;
+  const fn = $('#fileNote');
+  fn.hidden = !(g.noDayW && g.days.length > 1);
+  fn.textContent = fn.hidden ? '' : 'בדוח המשקלים יש שורות בלי תאריך, והן נספרות בכל אחד מהימים. טען דוח משקלים נפרד לכל יום, או דוח עם עמודת תאריך.';
   $('#sampleNote').hidden = !state.sample;
   $('#btnWaiveAll').setAttribute('aria-pressed', waiveAll());
-  renderDays(); renderFigs(rows); renderMap('h'); renderMap('w'); renderUnmatched(); renderTable(); renderPlasma();
+  renderDays(); renderFigs(rows); renderMap('h'); renderMap('w'); renderUnmatched(); renderTable(); renderPlasma(); renderMonth();
+}
+
+/* ---------- monthly summary ---------- */
+function monthData(m) {
+  const ix = buildIndex();
+  const days = Object.keys(arch).map(Number).filter(d => monthOf(d) === m).sort((a, b) => a - b);
+  const per = new Map(), dayT = [];
+  for (const d of days) {
+    const rows = score(archMeasures(d, ix), d);
+    const a = arch[d];
+    dayT.push({d, n: rows.filter(r => r.scans).length, win: rows.filter(r => r.pay > 0).length, pay: rows.reduce((s, r) => s + r.pay, 0), pen: rows.reduce((s, r) => s + r.pen, 0),
+      hasH: a.rows.some(r => r.s > 0), hasW: a.rows.some(r => r.wt), avg: rows.avg, champ: (rows.find(r => r.champ) || {}).name});
+    for (const r of rows) {
+      let p = per.get(r.key);
+      if (!p) { p = {key: r.key, name: r.name, id: r.id, entry: r.entry, days: 0, okDays: 0, winDays: 0, lines: 0, kg: 0, credited: 0, net: 0, credOk: 0, netOk: 0, base: 0, pen: 0, penWaived: 0, pay: 0, t: [0, 0, 0, 0], champ: 0, list: []}; per.set(r.key, p); }
+      if (!p.id && r.id) p.id = r.id;
+      if (r.scans) p.days++;
+      if (r.ok) { p.okDays++; p.credOk += r.credited; p.netOk += r.net; }
+      if (r.pay > 0) p.winDays++;
+      if (r.tier) p.t[Math.min(r.tier, 3)]++;
+      if (r.champ) p.champ++;
+      for (const k of ['lines', 'kg', 'credited', 'net', 'base', 'pen', 'penWaived', 'pay']) p[k] += r[k];
+      p.list.push(Object.assign({d}, r));
+    }
+  }
+  const rows = [...per.values()].map(p => Object.assign(p, {pace: p.netOk ? p.credOk / p.netOk : 0, pay: Math.round(p.pay * 100) / 100}));
+  rows.sort((a, b) => b.pay - a.pay || b.credited - a.credited || a.name.localeCompare(b.name, 'he'));
+  rows.forEach((r, i) => r.rank = i + 1);
+  return {days, dayT, rows};
+}
+function renderMonth() {
+  const months = [...new Set(Object.keys(arch).map(Number).map(monthOf))].sort((a, b) => b - a);
+  const sel = $('#selMonth'), body = $('#monthBody');
+  if (!months.length) {
+    sel.innerHTML = '<option>אין ימים שמורים</option>'; sel.disabled = true;
+    body.innerHTML = `<p class="muted" style="margin-top:14px">${state.sample ? 'כשתטען קבצים אמיתיים, כל יום יישמר כאן אוטומטית ויצטרף לסיכום החודש.' : 'עוד אין ימים שמורים. כל יום שנטען נשמר כאן אוטומטית.'}</p>`;
+    state.mData = null; return;
+  }
+  if (!months.includes(state.month)) state.month = state.day != null && months.includes(monthOf(state.day)) ? monthOf(state.day) : months[0];
+  sel.disabled = months.length < 2;
+  sel.innerHTML = months.map(m => `<option value="${m}" ${m === state.month ? 'selected' : ''}>${esc(monthLabel(m))}</option>`).join('');
+  const D = state.mData = monthData(state.month);
+  const tot = D.rows.reduce((s, r) => s + r.pay, 0), pen = D.rows.reduce((s, r) => s + r.pen, 0), wv = D.rows.reduce((s, r) => s + r.penWaived, 0);
+  const cred = D.rows.reduce((s, r) => s + r.credited, 0);
+  const cO = D.rows.reduce((s, r) => s + r.credOk, 0), nO = D.rows.reduce((s, r) => s + r.netOk, 0);
+  const figs = [
+    ['hi', money(tot), `סה"כ לתשלום ב${monthLabel(state.month).split(' ')[0]}`],
+    ['', D.days.length, 'ימים בסיכום'],
+    ['', D.rows.filter(r => r.days).length, 'מלקטים שעבדו'],
+    ['', fmt(cred, 0), 'שורות מזכות'],
+    ['', nO ? fmt(cO / nO, 1) : '—', 'קצב ממוצע לשעה'],
+    [pen > 0 ? 'bad' : '', money(pen), 'קוזז בגלל הפסקות' + (wv > 0 ? ` (בוטל ${money(wv)})` : '')]
+  ];
+  const chips = D.dayT.map(x => `<span class="dchip${x.d === state.day ? ' cur' : ''}"><button type="button" data-openday="${x.d}" title="הצג את היום בטבלה ובפלזמה"><b class="ltr">${dayLabel(x.d).slice(0, 5)}</b> · ${x.n} מלקטים · ${money(x.pay)}</button>${!x.hasH ? '<span class="note n-b">חסרה היסטוריה</span>' : ''}${!x.hasW ? '<span class="note n-b">חסר דוח משקלים</span>' : ''}<button type="button" class="x" data-delday="${x.d}" aria-label="מחק את ${dayLabel(x.d)} מהסיכום">✕</button></span>`).join('');
+  body.innerHTML = `<div class="mfigs">${figs.map(([c, v, l]) => `<div class="fig ${c}"><b>${v}</b><span>${esc(l)}</span></div>`).join('')}</div>
+    <h3 style="margin-top:22px">ימים שנשמרו</h3>
+    <p class="muted small" style="margin:.3em 0 8px">לחיצה על יום מציגה אותו למעלה (טבלה, ביטול קיזוזים ופלזמה). ✕ מוחק אותו מהסיכום.</p>
+    <div class="dchips">${chips}</div>
+    <div class="scroll" style="margin-top:20px"><table id="mtbl" class="stack"><thead><tr><th>#</th><th>מלקט</th><th>ימי עבודה</th><th>ימים עם בונוס</th><th>שורות מזכות</th><th>שעות נטו</th><th>קצב ממוצע</th><th>ימים לפי מדרגה</th><th>פעמים אלוף</th><th>לפני קיזוז</th><th>קיזוז</th><th>לתשלום</th></tr></thead>
+    <tbody>${D.rows.map(r => {
+      const open = state.mOpen.has(r.key);
+      const det = open ? `<tr class="det"><td colspan="12" data-l=""><div class="detin"><div class="scroll"><table class="mini"><thead><tr><th>תאריך</th><th>שורות מזכות</th><th>שעות נטו</th><th>קצב</th><th>מדרגה</th><th>לפני קיזוז</th><th>קיזוז</th><th>לתשלום</th></tr></thead><tbody>
+        ${r.list.map(x => `<tr><td class="num"><span class="ltr">${dayLabel(x.d)}</span>${x.champ ? ' <span class="note n-w">אלוף</span>' : ''}</td><td class="num">${fmt(x.credited, 1)}</td><td class="num">${fmt(x.net, 2)}</td><td class="num">${x.ok ? fmt(x.pace, 1) : '—'}</td><td>${esc(tierLabel(x))}</td><td class="num">${money(x.base)}</td><td class="num">${x.pen > 0 ? money(x.pen) : x.waived ? '<s>' + money(x.penWaived) + '</s> בוטל' : '—'}</td><td class="num"><b>${money(x.pay)}</b></td></tr>`).join('')}
+        </tbody></table></div></div></td></tr>` : '';
+      return `<tr class="r" data-mk="${esc(r.key)}" aria-expanded="${open}">
+        <td class="num muted">${r.rank}</td>
+        <td><b>${esc(r.name)}</b>${r.id ? ` <span class="muted small">${esc(r.id)}</span>` : ''}${!r.entry ? '<span class="note n-x">לא משויך</span>' : ''}</td>
+        <td class="num">${r.days}</td><td class="num">${r.winDays}</td>
+        <td class="num"><b>${fmt(r.credited, 0)}</b></td><td class="num">${fmt(r.net, 1)}</td>
+        <td class="num"><b>${r.netOk ? fmt(r.pace, 1) : '—'}</b></td>
+        <td><span class="tcnt">${[1, 2, 3].filter(i => r.t[i]).map(i => `<span class="tier t${i}">מדרגה ${i} · ${r.t[i]} ${r.t[i] === 1 ? 'יום' : 'ימים'}</span>`).join('') || '<span class="zero">—</span>'}</span></td>
+        <td class="num">${r.champ ? `<span class="note n-w">${r.champ}</span>` : '<span class="zero">—</span>'}</td>
+        <td class="num">${money(r.base)}</td>
+        <td class="num">${r.pen > 0 ? `<span style="color:var(--pinkink)">${money(r.pen)}</span>` : '<span class="zero">—</span>'}${r.penWaived > 0 ? ` <span class="note n-w">בוטל ${money(r.penWaived)}</span>` : ''}</td>
+        <td class="num pay ${r.pay > 0 ? '' : 'zero'}">${money(r.pay)}</td></tr>${det}`;
+    }).join('')}</tbody>
+    <tfoot><tr><td></td><td>סה"כ (${D.rows.length})</td><td></td><td></td><td class="num">${fmt(cred, 0)}</td><td class="num">${fmt(D.rows.reduce((s, r) => s + r.net, 0), 1)}</td><td class="num">${nO ? fmt(cO / nO, 1) : ''}</td><td></td><td></td><td class="num">${money(D.rows.reduce((s, r) => s + r.base, 0))}</td><td class="num">${pen > 0 ? money(pen) : '—'}</td><td class="num pay">${money(tot)}</td></tr></tfoot></table></div>`;
+}
+const MHEAD = ['מקום','מלקט','מספר עובד','ימי עבודה','ימים עם בונוס','שורות','משקל ק"ג','שורות מזכות','שעות נטו','קצב ממוצע','ימים מדרגה 1','ימים מדרגה 2','ימים מדרגה 3','פעמים אלוף היום','לפני קיזוז ₪','קיזוז ₪','קיזוז שבוטל ₪','לתשלום ₪'];
+const mline = r => [r.rank, r.name, r.id, r.days, r.winDays, Math.round(r.lines), r.kg.toFixed(1), r.credited.toFixed(1), r.net.toFixed(2), r.netOk ? r.pace.toFixed(1) : '', r.t[1], r.t[2], r.t[3], r.champ, r.base.toFixed(2), r.pen.toFixed(2), r.penWaived.toFixed(2), r.pay.toFixed(2)];
+const DHEAD = ['תאריך','מלקט','מספר עובד','שורות','משקל ק"ג','שורות מזכות','שעות נטו','קצב','מדרגה','דקות הפסקה','דקות חריגה','לפני קיזוז ₪','קיזוז ₪','קיזוז שבוטל ₪','לתשלום ₪','ליגה','אלוף היום'];
+const dline = (r, x) => [dayLabel(x.d), r.name, r.id, Math.round(x.lines), x.kg.toFixed(1), x.credited.toFixed(1), x.net.toFixed(2), x.ok ? x.pace.toFixed(1) : '', tierLabel(x), Math.round(x.brk), Math.round(x.excess), x.base.toFixed(2), x.pen.toFixed(2), x.penWaived ? x.penWaived.toFixed(2) : '', x.pay.toFixed(2), {up: 'פלייאוף עליון', down: 'פלייאוף תחתון', rel: 'יורד ליגה'}[x.league] || 'לא דורג', x.champ ? 'כן' : ''];
+const monthTable = detail => { const D = state.mData; if (!D) return null; return detail ? [DHEAD, ...D.rows.flatMap(r => r.list.map(x => dline(r, x)))] : [MHEAD, ...D.rows.map(mline)]; };
+const toTsv = t => t.map(r => r.map(v => String(v ?? '').replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
+const toCsv = t => { const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }; return '﻿' + t.map(r => r.map(q).join(',')).join('\r\n'); };
+function download(name, text, type) {
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type}));
+    a.download = name; document.body.append(a); a.click(); a.remove();
+    return true;
+  } catch { return false; }
+}
+/* ---------- backup ---------- */
+const backupObj = () => ({type: 'picker-bonus-backup', v: 1, at: new Date().toISOString(), arch, waive: W8(), roster, settings: S, maps});
+async function importBackup(f) {
+  try {
+    const o = JSON.parse(await f.text());
+    if (!o || o.type !== 'picker-bonus-backup' || typeof o.arch !== 'object') throw 0;
+    const old = {arch: structuredClone(arch), waive: W8(), roster: structuredClone(roster), S: structuredClone(S)};
+    Object.assign(arch, o.arch); saveA();
+    const w = W8(); for (const [d, v] of Object.entries(o.waive || {})) w[d] = v; store.set('pb.waive', w);
+    if (Array.isArray(o.roster) && o.roster.length) { roster = o.roster; saveR(); }
+    if (o.settings && typeof o.settings === 'object') { S = Object.assign(structuredClone(DEF), o.settings); saveS(); }
+    if (o.maps) { Object.assign(maps, o.maps); store.set('pb.maps', maps); }
+    if (state.sample) { state.files = {h: [], w: []}; state.sample = false; }
+    state.day = null; state.month = null;
+    renderSettings(); renderRoster(); render();
+    toast(`הגיבוי שוחזר: ${Object.keys(o.arch).length} ימים`, 'בטל', () => { arch = old.arch; saveA(); store.set('pb.waive', old.waive); roster = old.roster; saveR(); S = old.S; saveS(); renderSettings(); renderRoster(); render(); });
+  } catch { toast(`"${f.name}" אינו קובץ גיבוי של הכלי.`); }
 }
 
 /* ---------- export ---------- */
@@ -964,8 +1244,8 @@ function sampleData() {
 
 /* ---------- events ---------- */
 $('#inAll').addEventListener('change', e => { loadFiles(e.target.files); e.target.value = ''; });
-$('#inH').addEventListener('change', e => { loadFiles(e.target.files, 'h'); e.target.value = ''; });
-$('#inW').addEventListener('change', e => { loadFiles(e.target.files, 'w'); e.target.value = ''; });
+$('#inH').addEventListener('change', e => { loadFiles(e.target.files, 'h', true); e.target.value = ''; });
+$('#inW').addEventListener('change', e => { loadFiles(e.target.files, 'w', true); e.target.value = ''; });
 for (const [id, role] of [['#dropH', 'h'], ['#dropW', 'w']]) {
   const z = $(id);
   z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); });
@@ -975,8 +1255,10 @@ for (const [id, role] of [['#dropH', 'h'], ['#dropW', 'w']]) {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.matches('select[data-f]')) {
-    const f = state.files[t.dataset.role]; f.map[t.dataset.f] = Number(t.value);
-    maps[f.sig] = f.map; store.set('pb.maps', maps); render();
+    const fl = state.files[t.dataset.role], f = fl[Number(t.dataset.fi)]; if (!f) return;
+    f.map[t.dataset.f] = Number(t.value);
+    for (const o of fl) if (o.sig === f.sig) { o.map = Object.assign({}, f.map); prepFile(o); }
+    maps[f.sig] = f.map; store.set('pb.maps', maps); state.day = null; render();
   } else if (t.matches('select[data-assign]')) {
     const r = state.rows.find(x => x.key === t.dataset.assign); if (!r || !t.value) return;
     if (t.value === 'new') {
@@ -1007,6 +1289,13 @@ document.addEventListener('change', e => {
     else S[{sDiv: 'div', sGap: 'gap', sAllow: 'allow'}[t.id]] = Number(t.value) || DEF[{sDiv: 'div', sGap: 'gap', sAllow: 'allow'}[t.id]];
     saveS(); renderSettings(); render();
   }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-rmfile]'); if (!b) return;
+  const [role, i] = b.dataset.rmfile.split(':'); const fl = state.files[role];
+  const [gone] = fl.splice(Number(i), 1); if (!gone) return;
+  state.day = null; render();
+  toast(`"${gone.fname}" הוסר מהטעינה (מה שכבר נשמר בסיכום החודשי נשאר)`, 'בטל', () => { fl.splice(Number(i), 0, gone); render(); });
 });
 $('#rosterBody').addEventListener('click', e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
@@ -1058,10 +1347,9 @@ $('#btnWaiveAll').addEventListener('click', () => {
 });
 $('#btnReset').addEventListener('click', () => {
   const old = {files: state.files, sample: state.sample, day: state.day};
-  state.files = {h: null, w: null}; state.sample = false; state.day = null; state.open.clear();
-  $('#mapH').textContent = 'גרור לכאן קובץ, או בחר.'; $('#mapW').textContent = 'גרור לכאן קובץ, או בחר.';
+  state.files = {h: [], w: []}; state.sample = false; state.day = null; state.open.clear();
   render();
-  toast('הנתונים נוקו. הכללים ורשימת העובדים נשמרו.', 'בטל', () => { Object.assign(state, old); render(); });
+  toast('הקבצים נוקו. הימים השמורים, הכללים ורשימת העובדים נשארו.', 'בטל', () => { Object.assign(state, old); render(); });
 });
 $('#btnCsv').addEventListener('click', () => {
   if (!state.rows.length) return toast('אין נתונים לייצוא.');
@@ -1089,9 +1377,34 @@ $('#plFull').addEventListener('click', () => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && plasma.classList.contains('on') && !document.fullscreenElement) $('#plClose').click(); });
 const ro = new ResizeObserver(() => renderPlasma()); ro.observe(plasma);
 
+$('#selMonth').addEventListener('change', e => { state.month = Number(e.target.value); state.mOpen.clear(); renderMonth(); });
+$('#monthBody').addEventListener('click', e => {
+  const od = e.target.closest('[data-openday]');
+  if (od) { state.day = Number(od.dataset.openday); state.open.clear(); render(); $('#hRes').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+  const dd = e.target.closest('[data-delday]');
+  if (dd) {
+    const d = Number(dd.dataset.delday), keep = arch[d];
+    delete arch[d]; saveA(); state.skip.add(d); if (state.day === d && !state.loaded.has(d)) state.day = null; render();
+    toast(`${dayLabel(d)} נמחק מהסיכום החודשי`, 'בטל', () => { arch[d] = keep; saveA(); state.skip.delete(d); render(); });
+    return;
+  }
+  const tr = e.target.closest('tr.r[data-mk]'); if (!tr) return;
+  const k = tr.dataset.mk; state.mOpen.has(k) ? state.mOpen.delete(k) : state.mOpen.add(k); renderMonth();
+});
+const mName = s => `${s}_${monthLabel(state.month).replace(/\s+/g, '_')}`;
+$('#btnMCopy').addEventListener('click', async () => { const t = monthTable(false); if (!t) return toast('אין ימים שמורים.'); try { await navigator.clipboard.writeText(toTsv(t)); toast('הסיכום החודשי הועתק. הדבק באקסל (Ctrl+V).'); } catch { toast('הדפדפן חסם העתקה.'); } });
+$('#btnMCopyD').addEventListener('click', async () => { const t = monthTable(true); if (!t) return toast('אין ימים שמורים.'); try { await navigator.clipboard.writeText(toTsv(t)); toast('הפירוט היומי הועתק (שורה לכל מלקט בכל יום). הדבק באקסל.'); } catch { toast('הדפדפן חסם העתקה.'); } });
+$('#btnMCsv').addEventListener('click', () => { const t = monthTable(false); if (!t) return toast('אין ימים שמורים.'); toast(download(mName('סיכום_בונוס') + '.csv', toCsv(t), 'text/csv;charset=utf-8') ? 'קובץ CSV ירד. אם לא ירד, השתמש ב"העתק סיכום".' : 'ההורדה נחסמה. השתמש ב"העתק סיכום".'); });
+$('#btnBackup').addEventListener('click', async () => {
+  const txt = JSON.stringify(backupObj());
+  const name = `גיבוי_בונוס_מלקטים_${new Date().toLocaleDateString('he-IL').replace(/\D+/g, '-')}.json`;
+  if (download(name, txt, 'application/json')) return toast('קובץ הגיבוי ירד. שמור אותו בתיקייה קבועה.');
+  try { await navigator.clipboard.writeText(txt); toast('ההורדה נחסמה, הגיבוי הועתק. הדבק אותו בקובץ טקסט ושמור בסיומת json.'); } catch { toast('הדפדפן חסם גם הורדה וגם העתקה.'); }
+});
+$('#inBackup').addEventListener('change', e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ''; });
 /* ---------- start ---------- */
 renderSettings(); renderRoster();
-try { sampleData(); } catch (e) { console.error(e); }
+if (!Object.keys(arch).length) try { sampleData(); } catch (e) { console.error(e); }
 render();
 }
 </script>
