@@ -408,7 +408,7 @@ function parseDay(v) {
   let m = s.match(/(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})/);
   if (m) return serialOf(+m[1], +m[2], +m[3]);
   m = s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
-  if (m) { let y = +m[3]; if (y < 100) y += 2000; return serialOf(y, +m[2], +m[1]); } // ישראל: יום/חודש/שנה
+  if (m) { let y = +m[3]; if (y < 100) y += 2000; const a = +m[1], b = +m[2]; return b > 12 && a <= 12 ? serialOf(y, a, b) : serialOf(y, b, a); } // ישראל: יום/חודש/שנה; אם החודש גדול מ-12 זה פורמט אמריקאי
   return null;
 }
 function parseTime(v, dateV) {
@@ -535,22 +535,57 @@ function guessRole(t, fname) {
 }
 
 /* ---------- file reading ---------- */
+// פענוח טקסט: BOM, UTF-16 (ייצוא "Unicode"), UTF-8, ואם לא אז עברית של Windows (1255)
+function decodeText(bytes) {
+  if (bytes[0] === 0xFF && bytes[1] === 0xFE) return new TextDecoder('utf-16le').decode(bytes.subarray(2));
+  if (bytes[0] === 0xFE && bytes[1] === 0xFF) return new TextDecoder('utf-16be').decode(bytes.subarray(2));
+  if (bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) return new TextDecoder('utf-8').decode(bytes.subarray(3));
+  let z0 = 0, z1 = 0; const n = Math.min(bytes.length, 4000);
+  for (let i = 0; i < n; i++) if (bytes[i] === 0) (i % 2 ? z1++ : z0++);
+  if (z1 > n / 8) return new TextDecoder('utf-16le').decode(bytes);
+  if (z0 > n / 8) return new TextDecoder('utf-16be').decode(bytes);
+  try { return new TextDecoder('utf-8', {fatal: true}).decode(bytes); } catch { return new TextDecoder('windows-1255').decode(bytes); }
+}
+// CSV עם זיהוי מפריד (פסיק, טאב, נקודה-פסיק, קו) ומרכאות
+function parseCSV(text) {
+  const head = text.split(/\r?\n/).slice(0, 15).join('\n');
+  const count = d => head.split('\n').reduce((m, l) => Math.max(m, l.split(d).length - 1), 0);
+  const sep = [',', '\t', ';', '|'].map(d => [d, count(d)]).sort((x, y) => y[1] - x[1])[0][0];
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; continue; }
+    if (c === '"' && cur === '') q = true;
+    else if (c === sep) { row.push(cur.trim()); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur.trim()); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur.trim()); rows.push(row); }
+  return rows.filter(r => r.some(c => c !== ''));
+}
 async function readFile(file) {
-  if (typeof XLSX === 'undefined') throw new Error('ספריית קריאת האקסל לא נטענה. פתח את הקובץ ב-Chrome או Edge (לא מתוך וואטסאפ או מייל) ורענן.');
-  const buf = await file.arrayBuffer();
-  let wb;
-  if (/\.(csv|txt)$/i.test(file.name)) {
-    let text;
-    try { text = new TextDecoder('utf-8', {fatal: true}).decode(buf); } catch { text = new TextDecoder('windows-1255').decode(buf); }
-    wb = XLSX.read(text.replace(/^﻿/, ''), {type: 'string', raw: true});
-  } else wb = XLSX.read(new Uint8Array(buf), {type: 'array'});
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const isZip = bytes[0] === 0x50 && bytes[1] === 0x4B, isOle = bytes[0] === 0xD0 && bytes[1] === 0xCF;
+  const sheets = [];
+  let preview = '';
+  if (isZip || isOle) {
+    if (typeof XLSX === 'undefined') throw new Error('ספריית קריאת האקסל לא נטענה. פתח את הקובץ ב-Chrome או Edge (לא מתוך וואטסאפ או מייל) ורענן.');
+    const wb = XLSX.read(bytes, {type: 'array'});
+    for (const sn of wb.SheetNames) sheets.push([sn, XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, defval: '', raw: true, blankrows: false})]);
+  } else {
+    const text = decodeText(bytes).replace(/^﻿/, '');
+    preview = text.split(/\r?\n/).find(l => l.trim()) || '';
+    if (/^\s*</.test(text) && typeof XLSX !== 'undefined') { // ייצוא "אקסל" שהוא בעצם HTML או XML
+      const wb = XLSX.read(text, {type: 'string', raw: true});
+      for (const sn of wb.SheetNames) sheets.push([sn, XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, defval: '', raw: true, blankrows: false})]);
+    } else sheets.push(['', parseCSV(text)]);
+  }
   let best = null;
-  for (const sn of wb.SheetNames) {
-    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, defval: '', raw: true, blankrows: false});
+  for (const [sn, aoa] of sheets) {
     const t = tableFromAoa(aoa);
     if (t && (!best || t.score > best.score || (t.score === best.score && t.rows.length > best.rows.length))) { best = t; best.sheet = sn; }
   }
-  if (!best) throw new Error(`לא נמצאה שורת כותרות בקובץ "${file.name}".`);
+  if (!best) throw new Error(`לא נמצאה שורת כותרות בקובץ "${file.name}".` + (preview ? ` השורה הראשונה בקובץ: "${preview.slice(0, 140)}"` : ''));
   return best;
 }
 function setFile(role, t, fname) {
