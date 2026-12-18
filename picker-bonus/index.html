@@ -182,6 +182,7 @@ table.mini{font-size:14px}table.mini th{position:static;background:none}
    <div class="row noprint">
     <label class="btn main">טען קבצים<input id="inAll" type="file" accept=".xlsx,.xls,.csv,.txt,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/json" multiple></label>
     <button id="btnPlasma" type="button">מסך פלזמה</button>
+    <button id="btnMonth" type="button">סיכום חודשי</button>
     <button id="btnReset" type="button">יום חדש</button>
    </div>
   </div>
@@ -239,6 +240,7 @@ table.mini{font-size:14px}table.mini th{position:static;background:none}
    </div>
    <input id="search" type="search" placeholder="חיפוש לפי שם או מספר עובד" style="width:min(100%,280px)">
   </div>
+  <div id="dayWarn" class="alert noprint" hidden></div>
   <p class="muted small noprint" style="margin:10px 0">לחיצה על שורה מציגה את פירוט ההפסקות, השמות שאוחדו והערות.</p>
   <div class="scroll"><table id="tbl" class="stack"><thead><tr>
    <th>#</th><th>מלקט</th><th>שעות פעילות</th><th>שורות</th><th>פריטים</th><th>משקל ק"ג</th><th>שורות מזכות</th><th>שעות נטו</th><th>קצב לשעה</th><th>מדרגה</th><th>לפני קיזוז</th><th>הפסקות (דק')</th><th>חריגה (דק')</th><th>קיזוז</th><th>לתשלום</th>
@@ -1084,6 +1086,14 @@ function render() {
   const fn = $('#fileNote');
   fn.hidden = !(g.noDayW && g.days.length > 1);
   fn.textContent = fn.hidden ? '' : 'בדוח המשקלים יש שורות בלי תאריך, והן נספרות בכל אחד מהימים. טען דוח משקלים נפרד לכל יום, או דוח עם עמודת תאריך.';
+  // אזהרה בולטת כשליום המוצג חסר אחד משני הקבצים
+  const dw = $('#dayWarn'), dl = state.day != null ? dayLabel(state.day) : '';
+  const hasH = rows.some(r => r.scans > 0), hasW = rows.some(r => r.hasW);
+  const wDays = [...new Set([...state.files.w.flatMap(f => [...f.days]), ...Object.keys(arch).map(Number).filter(d => arch[d].rows.some(r => r.wt))])].filter(d => d !== state.day).sort((a, b) => a - b);
+  let warn = '';
+  if (!state.sample && rows.length && !hasW) warn = `<b>ל־${dl} לא נטען דוח משקלים.</b> לכן השורות לפי משקל לא נספרות, והבונוס יכול לצאת נמוך מדי. טען את דוח המשקלים של ${dl} בכפתור "טען קבצים" או בכרטיס "דוח משקלים".` + (wDays.length ? ` (יש דוח משקלים לימים אחרים: ${wDays.slice(-5).map(dayLabel).join(', ')}. בדוק שבחרת את הקובץ של היום הנכון.)` : '');
+  else if (!state.sample && rows.length && !hasH) warn = `<b>ל־${dl} לא נטען יומן פעילות.</b> בלי שעות הסריקה אי אפשר לחשב שעות נטו וקצב, ולכן אין בונוס. טען את יומן הפעילות של ${dl}.`;
+  dw.hidden = !warn; dw.innerHTML = warn;
   $('#sampleNote').hidden = !state.sample;
   $('#btnWaiveAll').setAttribute('aria-pressed', waiveAll());
   renderDays(); renderFigs(rows); renderMap('h'); renderMap('w'); renderUnmatched(); renderTable(); renderPlasma(); renderMonth();
@@ -1377,6 +1387,7 @@ $('#plFull').addEventListener('click', () => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && plasma.classList.contains('on') && !document.fullscreenElement) $('#plClose').click(); });
 const ro = new ResizeObserver(() => renderPlasma()); ro.observe(plasma);
 
+$('#btnMonth').addEventListener('click', () => $('#hMonth').scrollIntoView({behavior: 'smooth', block: 'start'}));
 $('#selMonth').addEventListener('change', e => { state.month = Number(e.target.value); state.mOpen.clear(); renderMonth(); });
 $('#monthBody').addEventListener('click', e => {
   const od = e.target.closest('[data-openday]');
